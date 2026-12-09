@@ -110,31 +110,6 @@ button{font-family:inherit;color:inherit}
 .qrow .qbtn .qi{width:34px;height:34px;border-radius:11px}
 
 /* ---------- assistant ---------- */
-.askcard{background:var(--gold-soft);border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:12px}
-.ask-head{display:flex;gap:12px;align-items:center}
-.ask-head .ico{width:42px;height:42px;border-radius:14px;background:var(--ink);color:var(--gold);display:grid;place-items:center;flex:none}
-.ask-head b{display:block;font-family:var(--f-display);font-size:18px;font-weight:600}
-.ask-head small{display:block;color:var(--gold-ink);font-size:13px}
-.askform{display:flex;gap:8px}
-.askform input{flex:1;background:#fff;border-color:transparent;height:50px;border-radius:16px}
-.askform .btn{height:50px;width:54px;padding:0;border-radius:16px;flex:none}
-.exchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -2px}
-.exchips::-webkit-scrollbar{display:none}
-.exchips button{flex:none;border:0;background:rgba(255,255,255,.75);border-radius:99px;padding:7px 12px;font-size:13px;font-weight:500;color:var(--ink-2);cursor:pointer}
-.chat{display:flex;flex-direction:column;gap:14px;padding-bottom:90px}
-.msg{max-width:88%;padding:12px 15px;border-radius:20px;font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
-.msg.me{align-self:flex-end;background:var(--ink);color:#fff;border-bottom-right-radius:6px}
-.msg.ai{align-self:flex-start;background:var(--soft);border-bottom-left-radius:6px}
-.msg.ai.thinking{color:var(--mute)}
-.acts-list{display:flex;flex-direction:column;gap:8px;align-self:stretch}
-.act-card{display:flex;gap:12px;align-items:center;padding:12px 14px;border:1.5px solid var(--gold-2);background:#FFFDF3;border-radius:18px;flex-wrap:wrap}
-.act-card.saved{border-color:var(--line);background:#fff}.act-card.skipped{opacity:.5;border-style:dashed}
-.act-card .ri-main{flex:1 1 170px}
-.chatbar{position:fixed;left:0;right:0;bottom:0;z-index:29;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));background:rgba(255,255,255,.96);border-top:1px solid var(--line)}
-.chatbar .askform{max-width:1072px;margin:0 auto}
-.chatbar .askform input{background:var(--soft)}
-@media (max-width:820px){.chatbar{bottom:calc(76px + env(safe-area-inset-bottom,0px));padding-bottom:10px}.chat{padding-bottom:150px}}
-
 /* ---------- today ---------- */
 .today{display:flex;flex-direction:column;gap:8px}
 .trow{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--soft);border-radius:18px;cursor:pointer;min-width:0}
@@ -223,7 +198,7 @@ details[open] summary .i{transform:rotate(180deg)}
 .time-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:9px;background:#fff;font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums}
 .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 
-/* ---------- charts & guides ---------- */
+/* ---------- charts ---------- */
 .chart-row{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--soft);border-radius:18px;min-width:0}
 .chart-row .day{flex:none;width:54px;height:54px;border-radius:15px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
 .chart-row .day small{font-size:10.5px;font-weight:700;letter-spacing:.06em;color:var(--mute);text-transform:uppercase}
@@ -236,11 +211,6 @@ details[open] summary .i{transform:rotate(180deg)}
 .chart-row{flex-wrap:wrap}
 .bell{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:11px;background:#fff;color:var(--ink);flex:none}
 .bell:hover{background:var(--gold-soft)}
-.guide{background:var(--ink);color:#fff;border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:6px}
-.guide .eyebrow{color:#A8A8A1}
-.guide b.big{font-family:var(--f-display);font-size:34px;font-weight:700;color:var(--gold);line-height:1.1}
-.guide p{margin:0;color:#D6D6CF;font-size:14px}
-.guide small{color:#A8A8A1;font-size:12.5px}
 .spark{width:100%;height:auto;display:block}
 a.time-chip{color:var(--ink)}a.time-chip:hover{background:var(--gold-soft)}
 
@@ -397,7 +367,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
     <div class="topbar-in">
       <a class="brand" href="#/home"><img class="brand-logo" id="brandLogo" alt="Zim's Agro logo"><span><b id="brandName">Zim's Agro</b><span class="sync" id="sync"><i></i><span>Saved on this device</span></span></span></a>
       <nav class="topnav" id="topnav"></nav>
-      <button class="btn btn-primary rec-btn" data-act="record" id="recBtn">Records</button>
+      <button class="btn btn-primary rec-btn" data-act="record" id="recBtn">Add record</button>
     </div>
   </header>
   <main class="wrap" id="view"></main>
@@ -409,7 +379,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
   <form id="frm" novalidate>
     <div class="mh"><h2 id="mTitle">Add</h2><button type="button" class="ib" data-close aria-label="Close" id="mClose"></button></div>
     <div id="mBody"></div>
-    <div class="mf"><p id="mErr"></p><button type="button" class="btn btn-ghost" data-close>Cancel</button><button type="submit" class="btn btn-dark">Save</button></div>
+    <div class="mf"><button type="button" class="btn btn-ghost btn-sm form-delete" id="mDelete" data-act="formDelete" hidden>Delete</button><p id="mErr"></p><button type="button" class="btn btn-ghost" data-close>Cancel</button><button type="submit" class="btn btn-dark">Save</button></div>
   </form>
 </dialog>
 <dialog id="askDlg"><form id="askFrm" method="dialog"><div class="ab"><div id="askMsg"></div><input id="askIn" hidden autocomplete="off"></div>
@@ -428,8 +398,8 @@ const I = (n, s = 18) => ICONS[n] ? `<svg class="i" width="${s}" height="${s}" v
 const KEY = 'zimsAgro.v1';
 const BRAND_LOGO = new URL('zim-logo.png', location.href).href;
 const LIVE_ENTS = ['Catfish','Broilers','Turkeys','Goats'];
-const ENTS = [...LIVE_ENTS, 'Tool Plug', 'General'];
-const DOT = {Catfish:'--d-fish', Broilers:'--d-broil', Turkeys:'--d-turk', Goats:'--d-goat', Snails:'--d-snail', 'Tool Plug':'--d-tool', General:'--d-gen'};
+const ENTS = [...LIVE_ENTS, 'General'];
+const DOT = {Catfish:'--d-fish', Broilers:'--d-broil', Turkeys:'--d-turk', Goats:'--d-goat', Snails:'--d-snail', General:'--d-gen'};
 const COLS = ['bags','routines','checkins','units','batches','mortality','weights','feedlog','medicines','doses','expenses','sales','staff','payroll','tools','rentals','inventory','todos','guides','mistakes','shops','plans'];
 const $ = (s, el = document) => el.querySelector(s);
 const num = v => { const n = parseFloat(v); return isNaN(n) ? 0 : n; };
@@ -458,14 +428,41 @@ const monthName = ym => new Date(ym + '-01T00:00').toLocaleDateString(undefined,
 const card = (title, body, more = '') => `<section class="card"><div class="card-h"><h3>${title}</h3>${more}</div>${body}</section>`;
 const more = (to, label) => `<a class="more" href="#/${to}">${label}${I('chevron-right', 15)}</a>`;
 
-function blank(seed = true) {
+function blank() {
   return {
     settings: {farmName: "Zim's Agro", currency: '₦', owner: '', lastBackup: ''},
     bags: [], routines: [], checkins: [], units: [], batches: [], mortality: [], weights: [], feedlog: [], medicines: [], doses: [],
     expenses: [], sales: [], staff: [], payroll: [],
-    tools: seed ? seedTools() : [], rentals: [], inventory: [], todos: [],
-    guides: seed ? seedGuides() : [], mistakes: [], shops: [], plans: [], fed: {}
+    tools: [], rentals: [], inventory: [], todos: [],
+    guides: [], mistakes: [], shops: [], plans: [], fed: {}
   };
+}
+function mergeImportedCatfish(records) {
+  const batch = records.batches?.find(b => b.id === 'tracker-fish-14');
+  const extra = records.batches?.find(b => b.id === 'tracker-fish-15');
+  if (!batch || !extra || batch.ent !== 'Catfish' || extra.ent !== 'Catfish') return false;
+  if (!batch.trackerStockMerged) {
+    const total = num(batch.qty) * num(batch.unitCost) + num(extra.qty) * num(extra.unitCost);
+    batch.qty = num(batch.qty) + num(extra.qty);
+    batch.unitCost = batch.qty ? total / batch.qty : 0;
+    batch.totalCost = round(total);
+    batch.name = 'Catfish juveniles';
+    batch.type = 'Juveniles';
+    batch.notes = [batch.notes, extra.notes].filter(note => note && !/145 each|given by the seller/i.test(note)).join('\n');
+    batch.trackerStockMerged = true;
+  }
+  for (const col of COLS) {
+    for (const record of records[col] || []) {
+      if (record.batch === extra.id) record.batch = batch.id;
+      if (record.batches?.includes(extra.id)) record.batches = [...new Set(record.batches.map(id => id === extra.id ? batch.id : id))];
+      if (record.shares && extra.id in record.shares) {
+        record.shares[batch.id] = num(record.shares[batch.id]) + num(record.shares[extra.id]);
+        delete record.shares[extra.id];
+      }
+    }
+  }
+  records.batches = records.batches.filter(b => b !== extra);
+  return true;
 }
 /* Poultry used to be one farm; it is now Broilers and Turkeys */
 function migrate(D) {
@@ -474,7 +471,7 @@ function migrate(D) {
     if (r.ent === 'Tool Rental') { r.ent = 'Tool Plug'; changed = true; }
     if (r.ent === 'Poultry') { r.ent = /turk|poult/i.test([r.type, r.title, r.name, r.item, r.desc].join(' ')) ? 'Turkeys' : 'Broilers'; changed = true; }
   }));
-  return changed;
+  return mergeImportedCatfish(D) || changed;
 }
 /* one-time fix: two snail sales were entered twice (Mom = Mommy, Friend = Erikah); keep the farmer's own entries */
 function removeDuplicateSales() {
@@ -484,12 +481,12 @@ function removeDuplicateSales() {
   S.settings.fix1 = true;
   return true;
 }
-function load(seed) {
+function load() {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) { const d = JSON.parse(raw); const b = blank(false); const out = {...b, ...d, settings: {...b.settings, ...(d.settings || {})}}; migrate(out); return out; }
+    if (raw) { const d = JSON.parse(raw); const b = blank(); const out = {...b, ...d, settings: {...b.settings, ...(d.settings || {})}}; migrate(out); return out; }
   } catch (e) {}
-  return blank(seed);
+  return blank();
 }
 
 /* --- saving: on this device only (file opened directly), or online so every phone/computer sees the same records --- */
@@ -520,13 +517,19 @@ async function queueSync() {
 }
 async function syncOnce() {
   const ops = [];
+  let mergedStockDeletion;
   for (const c of COLS) {
     const seen = new Set();
     for (const r of S[c]) {
       seen.add(r.id); const j = stable(r);
       if (SYNCED[c].get(r.id) !== j) ops.push({path: c + '/' + r.id, body: plain(r), done: () => SYNCED[c].set(r.id, j)});
     }
-    for (const id of [...SYNCED[c].keys()]) if (!seen.has(id)) ops.push({path: c + '/' + id, body: null, done: () => SYNCED[c].delete(id)});
+    for (const id of SYNCED[c].keys()) {
+      if (seen.has(id)) continue;
+      const op = {path: c + '/' + id, body: null, done: () => SYNCED[c].delete(id)};
+      if (c === 'batches' && id === 'tracker-fish-15' && byId('batches','tracker-fish-14')?.trackerStockMerged) mergedStockDeletion = op;
+      else ops.push(op);
+    }
   }
   for (const [k, v] of metaDocs()) { const j = stable(v); if (SYNCED.meta.get(k) !== j) ops.push({path: 'meta/' + k, body: plain(v), done: () => SYNCED.meta.set(k, j)}); }
   let failed = null, i = 0;
@@ -543,6 +546,10 @@ async function syncOnce() {
     }
   };
   await Promise.all([worker(), worker(), worker(), worker()]);
+  if (!failed && mergedStockDeletion) {
+    try { await DB.doc(mergedStockDeletion.path).delete(); mergedStockDeletion.done(); }
+    catch (e) { failed = e.code || 'error'; }
+  }
   return failed;
 }
 let renderTimer = 0;
@@ -553,11 +560,6 @@ function softRender() {
     if (a && $('#view').contains(a) && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) { softRender(); return; }
     render();
   }, 120);
-}
-let SAMPLE = null, SAMPLE_OFF = false;
-function startSample() {
-  if (!window.claude || !window.claude.use) return;
-  window.claude.use('sample').then(s => { SAMPLE = s; if (s) softRender(); }).catch(() => {});
 }
 /* --- own hosting: Google Firebase (Firestore + Google sign-in) --- */
 function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Could not load ' + src)); document.head.appendChild(s); }); }
@@ -603,7 +605,7 @@ async function startOnline() {
   else if (window.claude && window.claude.use) { try { db = await window.claude.use('db'); } catch (e) {} }
   if (!db) return;
   DB = db;
-  S = load(false);
+  S = load();
   setSync('busy', 'Loading…'); render();
   if (window.claude && window.claude.use) window.claude.use('downloads').then(d => { DL = d; }).catch(() => {});
   const first = new Set(), need = COLS.length + 2;
@@ -631,8 +633,8 @@ async function startOnline() {
     if (dirtyKept && ONLINE_READY && !syncing) queueSync();
   }, fail));
   DB.doc('meta/settings').onSnapshot(snap => {
-    if (snap.exists) { const d = plain(snap.data()); SYNCED.meta.set('settings', stable(d)); if (!syncing) S.settings = {...blank(false).settings, ...d}; }
-    else if (!first.has('settings')) { S.settings = blank(false).settings; }
+    if (snap.exists) { const d = plain(snap.data()); SYNCED.meta.set('settings', stable(d)); if (!syncing) S.settings = {...blank().settings, ...d}; }
+    else if (!first.has('settings')) { S.settings = blank().settings; }
     arrived('settings'); cacheLocal(); softRender();
   }, fail);
   DB.doc('meta/fed').onSnapshot(snap => {
@@ -686,7 +688,6 @@ const typeOpts = r => TYPES[r.ent] || ['Other'];
 const EXP_CATS = ['Setup & construction','Feed','Medication & vaccines','Farm equipment','Water & power','Fuel & transport','Repairs & maintenance','Land & rent','Other'];
 const UNIT_TYPES = ['IBC tank','Concrete tank','Tarpaulin / plastic tank','Earthen pond','Brooder room','Poultry house','Deep litter pen','Battery cage','Turkey pen','Goat house','Store','Other'];
 const INV_CATS = ['Feed','Cleaning & disinfectant','Equipment','Building materials','Fuel','Other'];
-const TOOL_CATS = ['Sledgehammer (Monday)','Hammer','Chisel','Shovel','Digger','Pickaxe','Wheelbarrow','Ladder','Head pan','Cutlass','Other'];
 const MED_KINDS = ['Vaccine','Antibiotic','Vitamin / anti-stress','Dewormer','Anticoccidial','Disinfectant','Other'];
 const MED_METHODS = ['Drinking water','Mixed in feed','Injection','Eye / nose drop','Spray','Bath / dip (fish)','Other'];
 const shopList = () => S.shops.map(s => s.name);
@@ -729,7 +730,7 @@ const SCHEMA = {
       {k:'start', l:'Date arrived / stocked', t:'date', def: today, req:1},
       {k:'qty', l:'Number bought / stocked', t:'number', req:1},
       {k:'unitCost', l:'Cost per animal', t:'number'},
-      {k:'totalCost', l:'Total purchase cost', t:'number', ro:1, help:'Added to your expenses automatically'},
+      {k:'totalCost', l:'Total paid', t:'number', help:'The full amount paid for this batch'},
       {k:'ageDays', l:'Age at arrival (days)', t:'number', def: 0},
       {k:'startWeight', l:'Avg weight at arrival (grams)', t:'number', help:'Optional. Helps estimate FCR'},
       {k:'unit', l:'Tank / pen', t:'select', o: unitOpts, ref:'units'},
@@ -737,9 +738,14 @@ const SCHEMA = {
       {k:'status', l:'Status', t:'select', o:['Active','Closed'], def:'Active', help:'Close a batch when it is all sold'},
       {k:'notes', l:'Notes', t:'textarea'}
     ],
-    onChange(r, k) {
+    onChange(r, k, form) {
       if (k === 'ent' || k === '__init') { const o = typeOpts(r); if (!o.includes(r.type)) r.type = o[0]; }
-      r.totalCost = round(num(r.qty) * num(r.unitCost));
+      if (k === 'totalCost' || (k === 'qty' && form.touched.has('totalCost'))) {
+        r.unitCost = num(r.qty) ? num(r.totalCost) / num(r.qty) : 0;
+      } else if (k === 'qty' || k === 'unitCost' || k === '__init') {
+        if (k === 'unitCost') form.touched.delete('totalCost');
+        r.totalCost = round(num(r.qty) * num(r.unitCost));
+      }
     }
   },
   bags: {
@@ -784,7 +790,7 @@ const SCHEMA = {
     fields: [
       {k:'date', l:'Date', t:'date', def: today, req:1},
       {k:'batch', l:'Batch', t:'select', o: batchReq, req:1, ref:'batches'},
-      {k:'count', l:'Number dead', t:'number', req:1},
+      {k:'count', l:'How many died?', t:'number', req:1},
       {k:'cause', l:'Suspected cause', ph:'e.g. cold, heat, sickness, water, cannibalism'},
       {k:'action', l:'What you did about it', full:1},
       {k:'notes', l:'Notes', t:'textarea'}
@@ -882,7 +888,7 @@ const SCHEMA = {
       {k:'desc', l:'What was it?', req:1, ph:'e.g. 10 bags of cement, 2mm feed, labour'},
       {k:'qty', l:'Quantity (optional)', t:'number'},
       {k:'unitPrice', l:'Price each (optional)', t:'number'},
-      {k:'amount', l:'Total amount paid', t:'number', req:1},
+      {k:'amount', l:'Amount paid', t:'number', req:1},
       {k:'batch', l:'Link to a batch (optional)', t:'select', o: batchOpts, ref:'batches'},
       {k:'shop', l:'Shop / who you paid', list: shopList},
       {k:'notes', l:'Notes', t:'textarea'}
@@ -897,15 +903,15 @@ const SCHEMA = {
     fields: [
       {k:'kind', l:'Type', t:'select', o:['Sale','Gift'], def:'Sale', rerender:1},
       {k:'date', l:'Date', t:'date', def: today, req:1},
-      {k:'ent', l:'Farm', t:'select', o: [...LIVE_ENTS, 'Tool Plug', 'General'], def:'Catfish', req:1, rerender:1},
+      {k:'ent', l:'Farm', t:'select', o: [...LIVE_ENTS, 'General'], def:'Catfish', req:1, rerender:1},
       {k:'batch', l:'From which batch', t:'select', o: batchOpts, ref:'batches'},
       {k:'item', l:'What you sold', req:1, ph:'e.g. Table-size catfish, Broilers, Turkeys, Goats', list: () => [...new Set(S.sales.map(s => s.item).filter(Boolean))]},
       {k:'heads', l:'Number of animals sold', t:'number', help:'Removes them from the batch count'},
-      {k:'qty', l:'Quantity charged for', t:'number', req:1, def: 1},
+      {k:'qty', l:'Quantity', t:'number', req:1, def: 1},
       {k:'unit', l:'Unit', t:'select', o:['kg','pieces','crates','bags','baskets','lot'], def:'kg'},
-      {k:'price', l:'Price per unit', t:'number', req:1, hide:r => r.kind === 'Gift'},
+      {k:'price', l:'Price each', t:'number', req:1, hide:r => r.kind === 'Gift'},
       {k:'total', l:'Total sale', t:'number', ro:1},
-      {k:'paid', l:'Amount paid so far', t:'number', hide:r => r.kind === 'Gift'},
+      {k:'paid', l:'Amount received', t:'number', hide:r => r.kind === 'Gift'},
       {k:'buyer', l:'Buyer name', list: () => [...new Set(S.sales.map(s => s.buyer).filter(Boolean))]},
       {k:'phone', l:'Buyer phone', t:'tel'},
       {k:'notes', l:'Notes', t:'textarea'}
@@ -981,57 +987,6 @@ const SCHEMA = {
     cols: [cD('date','Paid on'), cR('staff','Staff','staff'), {k:'period', l:'Month', f: r => r.period ? monthName(r.period) : ''},
       cT('payType','Type'), cN('days','Days'), cM('base','Basic'), cM('bonus','Bonus'), cM('deduct','Deductions'), cM('net','Total paid'), cT('method','Method')]
   },
-  tools: {
-    one: 'tool',
-    fields: [
-      {k:'name', l:'Tool name', req:1, ph:'e.g. Monday hammer (big)'},
-      {k:'cat', l:'Kind of tool', list: () => TOOL_CATS},
-      {k:'qty', l:'How many you own', t:'number', req:1, def: 1},
-      {k:'unitCost', l:'Cost to buy (each)', t:'number'},
-      {k:'rate', l:'Rent price per day (each)', t:'number', req:1},
-      {k:'bought', l:'Date bought', t:'date', def: today},
-      {k:'shop', l:'Bought from', list: shopList},
-      {k:'notes', l:'Condition / notes', t:'textarea'}
-    ]
-  },
-  rentals: {
-    one: 'rental',
-    fields: [
-      {k:'renter', l:'Renter name', req:1, list: () => [...new Set(S.rentals.map(r => r.renter).filter(Boolean))]},
-      {k:'phone', l:'Phone', t:'tel'},
-      {k:'tool', l:'Tool', t:'select', o: () => S.tools.map(t => ({v: t.id, l: t.name})), req:1, ref:'tools'},
-      {k:'qty', l:'How many', t:'number', def: 1, req:1},
-      {k:'dateOut', l:'Date taken', t:'date', def: today, req:1},
-      {k:'due', l:'Return date agreed', t:'date'},
-      {k:'returned', l:'Date actually returned', t:'date', help:'Leave empty while the tool is still out'},
-      {k:'days', l:'Number of days', t:'number', def: 1},
-      {k:'rate', l:'Price per day (each)', t:'number'},
-      {k:'amount', l:'Amount to collect', t:'number', req:1},
-      {k:'paid', l:'Amount paid', t:'number'},
-      {k:'deposit', l:'Deposit / item held', ph:'e.g. ₦5,000 or ID card'},
-      {k:'notes', l:'Notes (damage, address)', t:'textarea'}
-    ],
-    onChange(r, k) {
-      if (k === 'tool') { const t = byId('tools', r.tool); if (t) r.rate = t.rate; }
-      if (['dateOut','due','returned','__init'].includes(k) && r.dateOut && (r.returned || r.due))
-        r.days = Math.max(1, daysBetween(r.dateOut, r.returned || r.due));
-      if (['tool','qty','rate','days','dateOut','due','returned','__init'].includes(k))
-        r.amount = round(num(r.qty) * num(r.rate) * num(r.days));
-    },
-    async validate(r, F) {
-      const t = byId('tools', r.tool); if (!t) return 'Choose a tool';
-      let avail = toolStats(t).avail;
-      const old = !F.isNew && byId('rentals', r.id);
-      if (old && !old.returned && old.tool === r.tool) avail += num(old.qty);
-      if (!r.returned && num(r.qty) > avail && !(await ask(`Only ${avail} ${t.name} available right now. Save anyway?`, {ok: 'Save anyway'}))) return 'Not saved';
-      return '';
-    },
-    cols: [
-      {k:'st', l:'Status', f: r => rentalBadge(r)}, cT('renter','Renter'), cT('phone','Phone'), cR('tool','Tool','tools'), cN('qty','Qty'),
-      cD('dateOut','Taken'), cD('due','Due back'), cD('returned','Returned'), cN('days','Days'), cM('amount','Amount'), cM('paid','Paid'),
-      {k:'bal', l:'Owing', n:1, sum:1, sv: r => num(r.amount) - num(r.paid), f: r => { const b = num(r.amount) - num(r.paid); return b > 0 ? `<span class="neg">${money(b)}</span>` : '—'; }}
-    ]
-  },
   inventory: {
     one: 'item',
     fields: [
@@ -1057,16 +1012,6 @@ const SCHEMA = {
       {k:'ent', l:'Farm', t:'select', o: ENTS, def:'General'},
       {k:'due', l:'Do by', t:'date'},
       {k:'notes', l:'Notes', t:'textarea'}
-    ]
-  },
-  guides: {
-    one: 'guide',
-    fields: [
-      {k:'title', l:'Title', req:1, full:1, ph:'e.g. Preparing for day-old chicks'},
-      {k:'ent', l:'Farm', t:'select', o: ENTS, def:'Broilers'},
-      {k:'topic', l:'Topic', t:'select', o:['Preparation','Feeding','Health & medication','Housing & water','Selling','Other']},
-      {k:'steps', l:'Steps (one step per line)', t:'textarea', rows: 12},
-      {k:'notes', l:'Extra notes', t:'textarea'}
     ]
   },
   mistakes: {
@@ -1139,15 +1084,6 @@ const medLow = m => m.minQty !== '' && m.minQty != null && num(m.qty) <= num(m.m
 const expiryState = m => !m.expiry ? '' : m.expiry < today() ? 'expired' : daysBetween(today(), m.expiry) <= 30 ? 'soon' : '';
 const doseLate = d => d.status === 'Planned' && (d.date < today() || (d.date === today() && d.time && d.time < nowHM()));
 const doseBadge = d => d.status === 'Given' ? pill('Given', 'good') : d.status === 'Skipped' ? pill('Skipped') : doseLate(d) ? pill('Overdue', 'bad') : pill('Planned', 'yel');
-function toolStats(t) {
-  const rs = S.rentals.filter(r => r.tool === t.id);
-  const out = sum(rs.filter(r => !r.returned), 'qty');
-  const income = sum(rs, 'amount');
-  const cost = num(t.qty) * num(t.unitCost);
-  return {out, avail: num(t.qty) - out, income, cost, profit: income - cost, times: rs.length, roi: cost ? income / cost * 100 : 0};
-}
-const rentalState = r => r.returned ? 'Returned' : (r.due && r.due < today() ? 'Overdue' : 'Out');
-const rentalBadge = r => { const s = rentalState(r); return pill(s, s === 'Returned' ? 'good' : s === 'Overdue' ? 'bad' : 'yel'); };
 function invStatus(i) {
   if (i.status === 'Need to buy') return 'buy';
   if (i.status === 'Running low') return 'low';
@@ -1168,9 +1104,7 @@ function ledger() {
   S.bags.forEach(g => L.push({date: g.bought, ent: g.ent || bEnt((g.batches || [])[0]) || 'General', dir: 'out', cat: 'Feed', desc: g.feed + ' (bag)', amount: num(g.price)}));
   S.batches.forEach(b => { const a = num(b.qty) * num(b.unitCost); if (a) L.push({date: b.start, ent: b.ent, dir: 'out', cat: 'Livestock purchase', desc: b.name, amount: a}); });
   S.payroll.forEach(p => { const s = byId('staff', p.staff); L.push({date: p.date, ent: s?.ent || 'General', dir: 'out', cat: 'Salaries & wages', desc: (s?.name || 'Staff') + (p.period ? ' – ' + monthName(p.period) : ''), amount: num(p.net)}); });
-  S.tools.forEach(t => { const a = num(t.qty) * num(t.unitCost); if (a) L.push({date: t.bought, ent: 'Tool Plug', dir: 'out', cat: 'Tool purchase', desc: fmtN(t.qty) + ' × ' + t.name, amount: a}); });
   S.sales.forEach(s => L.push({date: s.date, ent: s.ent, dir: 'in', cat: 'Sales', desc: s.item + (s.buyer ? ' to ' + s.buyer : ''), amount: num(s.total), col: 'sales', id: s.id}));
-  S.rentals.forEach(r => L.push({date: r.dateOut, ent: 'Tool Plug', dir: 'in', cat: 'Rental income', desc: nameOf('tools', r.tool) + ' to ' + r.renter, amount: num(r.amount)}));
   return L.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 }
 const PERIODS = [['month','This month'], ['30','30 days'], ['year','This year'], ['all','All time']];
@@ -1231,10 +1165,11 @@ function listBlock(col, o = {}) {
     let rows = S[col].filter(o.filter || (() => true)).filter(r => (!st.ent || (r.ent || bEnt(r.batch)) === st.ent) && matchQ(col, r, st.q));
     const dk = dateKey(col);
     rows = o.sort ? rows.sort(o.sort) : dk ? rows.sort((a, b) => (b[dk] || '').localeCompare(a[dk] || '') || (b.created || 0) - (a.created || 0)) : rows;
-    return table(col, rows, o);
+    if (!o.compact) return table(col, rows, o);
+    return rows.length ? `<div class="list">${rows.map(r => recordRow(col,r)).join('')}</div>` : empty('No matching records.', 'list');
   };
   REFRESH[key] = build;
-  return toolbar(key, {ent: hasEnt, col, preset: o.preset, addLabel: o.addLabel, ents: o.ents || [...new Set([...ENTS, ...S[col].map(r => r.ent || bEnt(r.batch)).filter(e => e === 'Snails')])]}) + `<div id="tbl-${key}">${build()}</div>`;
+  return toolbar(key, {ent: hasEnt, col: o.compact ? undefined : col, preset: o.preset, addLabel: o.addLabel, ents: o.ents || [...new Set([...ENTS, ...S[col].map(r => r.ent || bEnt(r.batch)).filter(e => e === 'Snails')])]}) + `<div id="tbl-${key}">${build()}</div>`;
 }
 function tabs(view, list) {
   const cur = list.some(t => t[0] === UI.tab[view]) ? UI.tab[view] : list[0][0];
@@ -1255,13 +1190,13 @@ function resolveOpts(f) {
 }
 function openForm(col, id, preset) {
   const sc = SCHEMA[col];
-  if (col === 'rentals' && !S.tools.length) { toast('Add a tool first', 'info'); go('farm/rental'); return; }
   if (['mortality','weights','feedlog'].includes(col) && !S.batches.length) { toast('Add a livestock batch first', 'info'); go('farms'); return; }
   if (col === 'doses' && !S.medicines.length) { toast('Add the medicine first', 'info'); go('more/medicines'); setTimeout(() => openForm('medicines'), 60); return; }
   if (col === 'payroll' && !S.staff.length) { toast('Add a staff member first', 'info'); go('money'); return; }
   const existing = id && byId(col, id);
   const rec = existing ? {...existing} : {};
   if (existing && col === 'sales' && !rec.kind) rec.kind = 'Sale';
+  if (existing && col === 'batches') rec.totalCost = round(num(rec.qty) * num(rec.unitCost));
   F = {col, rec, isNew: !existing, touched: new Set(existing ? ['paid'] : [])};
   if (!existing) sc.fields.forEach(f => { if (f.def !== undefined) rec[f.k] = typeof f.def === 'function' ? f.def() : f.def; });
   Object.assign(rec, preset || {});
@@ -1270,18 +1205,36 @@ function openForm(col, id, preset) {
     if (!existing) sc.onChange(rec, '__init', F);
     Object.keys(preset || {}).forEach(k => sc.onChange(rec, k, F));
     if (!existing && col === 'payroll' && rec.staff) sc.onChange(rec, 'staff', F);
-    if (!existing && col === 'rentals' && rec.tool) { sc.onChange(rec, 'tool', F); sc.onChange(rec, 'qty', F); }
   }
   $('#mTitle').textContent = (existing ? 'Edit ' : 'Add ') + sc.one;
   $('#mErr').textContent = '';
+  $('#mDelete').hidden = !existing;
   renderForm();
   $('#dlg').showModal();
   const first = $('#mBody input:not([readonly]), #mBody select, #mBody textarea');
   if (first && window.innerWidth > 700) first.focus();
 }
+const BASIC_FIELDS = {
+  sales: ['kind','ent','buyer','qty','price','paid'],
+  expenses: ['ent','desc','amount'],
+  bags: ['ent','feed','price','size'],
+  mortality: ['batch','count','cause'],
+  batches: ['ent','name','type','start','qty','totalCost'],
+  weights: ['batch','avg']
+};
 function renderForm() {
   const sc = SCHEMA[F.col];
-  $('#mBody').innerHTML = sc.fields.filter(f => !f.hide || !f.hide(F.rec)).map(fieldHtml).join('');
+  const fields = sc.fields.filter(f => !f.hide || !f.hide(F.rec));
+  const basic = BASIC_FIELDS[F.col];
+  if (!basic) { $('#mBody').innerHTML = fields.map(fieldHtml).join(''); return; }
+  const core = f => basic.includes(f.k) || (f.req && !F.rec[f.k] && f.k !== 'date') ||
+    (F.col === 'sales' && F.rec.unit !== 'pieces' && ['heads','unit'].includes(f.k));
+  const ordered = [...fields].sort((a,b) => {
+    const position = f => basic.includes(f.k) ? basic.indexOf(f.k) : basic.length;
+    return position(a) - position(b);
+  });
+  $('#mBody').innerHTML = ordered.filter(core).map(fieldHtml).join('') +
+    `<details class="form-options full"><summary>More details</summary><div class="form-extra">${fields.filter(f => !core(f)).map(fieldHtml).join('')}</div></details>`;
 }
 function fieldHtml(f) {
   const v = F.rec[f.k] ?? '';
@@ -1352,10 +1305,6 @@ async function delRec(col, id) {
     S.sales.forEach(x => { if (x.batch === id) x.batch = ''; });
     S.expenses.forEach(x => { if (x.batch === id) x.batch = ''; });
     if (ROUTE.includes(id)) ROUTE = 'farm/' + keyOf(r.ent);
-  } else if (col === 'tools') {
-    const n = S.rentals.filter(x => x.tool === id).length;
-    if (!(await ask(`Delete tool "${label}"?` + (n ? `\n\nIts ${n} rental record(s) will also be deleted.` : ''), {ok: 'Delete', danger: true}))) return;
-    S.rentals = S.rentals.filter(x => x.tool !== id);
   } else if (col === 'medicines') {
     const n = S.doses.filter(x => x.med === id).length;
     if (!(await ask(`Delete medicine "${label}"?` + (n ? `\n\nIts ${n} medication record(s) will also be deleted.` : ''), {ok: 'Delete', danger: true}))) return;
@@ -1364,6 +1313,7 @@ async function delRec(col, id) {
     if (!(await ask(`Delete ${label}?\n\nTip: set "Still working?" to No instead to keep their salary history readable.`, {ok: 'Delete', danger: true}))) return;
   } else if (!(await ask(`Delete "${label}"?`, {ok: 'Delete', danger: true}))) return;
   S[col] = S[col].filter(x => x.id !== id);
+  if ($('#dlg').open && F?.col === col && F.rec.id === id) { $('#dlg').close(); F = null; }
   save(); render(); toast('Deleted', 'trash-2');
 }
 
@@ -1376,7 +1326,7 @@ const FARMS = [
   {k: 'goats', ent: 'Goats', word: 'goats'}
 ];
 const farmOf = k => FARMS.find(f => f.k === k);
-const keyOf = ent => ent === 'Tool Plug' ? 'rental' : FARMS.find(f => f.ent === ent)?.k || '';
+const keyOf = ent => FARMS.find(f => f.ent === ent)?.k || '';
 const oneAnimal = f => ({fish: 'fish', goats: 'goat', birds: 'bird'})[f.word] || 'animal';
 const wordOf = ent => ent === 'Snails' ? 'snails' : (FARMS.find(f => f.ent === ent) || {word: 'animals'}).word;
 const activeBatches = ent => S.batches.filter(b => b.status !== 'Closed' && LIVE_ENTS.includes(b.ent) && (!ent || b.ent === ent));
@@ -1386,13 +1336,12 @@ const ri = ({icon = '', ic = '', title, sub = '', right = '', attrs = ''}) =>
   `<div class="ri ${attrs.includes('data-act') ? 'tap' : ''}" ${attrs}>${icon ? `<span class="ri-ico ${ic}">${I(icon, 18)}</span>` : ''}<div class="ri-main"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</div>${right ? `<div class="ri-right">${right}</div>` : ''}</div>`;
 const editAttrs = (col, id) => `data-act="edit" data-col="${col}" data-id="${id}"`;
 const tile = (l, v, cls = '') => `<div class="tile"><span>${l}</span><b class="${cls}">${v}</b></div>`;
-function greet() { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; }
 function money3(p, ent) {
   const L = ledger().filter(x => inPeriod(x.date, p) && (!ent || x.ent === ent));
   const i = sum(L.filter(x => x.dir === 'in'), 'amount'), o = sum(L.filter(x => x.dir === 'out'), 'amount');
   return {i, o, p: i - o, L};
 }
-const owedTotal = () => sum(S.sales, r => Math.max(0, num(r.total) - num(r.paid))) + sum(S.rentals, r => Math.max(0, num(r.amount) - num(r.paid)));
+const owedTotal = () => sum(S.sales, r => Math.max(0, num(r.total) - num(r.paid)));
 
 /* quick-record buttons */
 const QT_META = {
@@ -1403,7 +1352,6 @@ const QT_META = {
   feed: ['Bag finished', 'package', 'A feed bag ran out'],
   medicine: ['Medicine', 'activity', 'Give now or plan a course'],
   weight: ['Weight', 'trending-up', 'Weigh a few to check growth'],
-  rent: ['Rent tool', 'tool', 'Someone takes a tool'],
   task: ['Task', 'check-square', 'Something to do or buy'],
   checkin: ['Check-in', 'check-circle', 'Deaths and how every batch looks'],
   pay: ['Salary', 'dollar-sign', 'Pay a worker']
@@ -1431,10 +1379,6 @@ function todayItems() {
       sub: `${farm(d.ent)} ${esc(d.dose || '')}${d.date < t ? ' · <span class="neg">from ' + fmtDay(d.date) + '</span>' : ''}`,
       ctl: done ? pill(d.status, d.status === 'Given' ? 'good' : '') : `<button class="btn btn-sm btn-primary" data-act="give" data-id="${d.id}">${I('check', 15)}Given</button>`});
   });
-  S.rentals.filter(r => !r.returned && r.due && r.due <= t).forEach(r => out.push({time: '', late: r.due < t,
-    title: `Collect ${esc(nameOf('tools', r.tool))}${num(r.qty) > 1 ? ' × ' + fmtN(r.qty) : ''} from ${esc(r.renter)}`,
-    sub: `${r.due < t ? '<span class="neg">Was due ' + fmtDay(r.due) + '</span>' : 'Due today'}${r.phone ? ' · ' + esc(r.phone) : ''}`,
-    ctl: `<button class="btn btn-sm btn-dark" data-act="qreturn" data-id="${r.id}">Returned</button>`}));
   S.todos.filter(x => x.ent !== 'Snails' && !x.done && x.due && x.due <= t).forEach(x => out.push({time: '', late: x.due < t, label: true, title: esc(x.text),
     sub: `${farm(x.ent)}${x.due < t ? ' <span class="neg">· was due ' + fmtDay(x.due) + '</span>' : ''}`,
     ctl: `<input type="checkbox" class="tick" data-todo="${x.id}" aria-label="Done">`}));
@@ -1484,33 +1428,41 @@ function livestockCount(ent) {
     (!firstArrival || !s.date || s.date >= firstArrival)), 'heads');
   return Math.max(0, sum(batches, b => batchStats(b).current) - unassigned);
 }
-function farmTile(f) {
-  const status = farmStatus(f.ent);
-  return `<a class="farm-entry" href="#/farm/${f.k}">${farm(f.ent)}<strong>${fmtN(livestockCount(f.ent))}</strong><small>${esc(status.t)}</small></a>`;
+const FARM_ICONS = {Catfish:'droplet', Broilers:'sun', Turkeys:'layers', Goats:'home'};
+function hasEstimatedLoss(batches) {
+  return S.mortality.some(row => batches.some(b => b.id === row.batch) &&
+    /estimat/i.test([row.cause,row.notes].join(' ')));
 }
-function rentalStatus() {
-  const late = S.rentals.filter(r => rentalState(r) === 'Overdue').length, out = sum(S.rentals.filter(r => !r.returned), 'qty');
-  const unpriced = S.tools.filter(t => !num(t.rate)).length;
-  if (late) return {c: 'bad', t: `${late} late return${late > 1 ? 's' : ''}`};
-  if (out) return {c: 'info', t: `${fmtN(out)} out now`};
-  if (unpriced) return {c: 'warn', t: `Set prices for ${unpriced} tool${unpriced > 1 ? 's' : ''}`};
-  return {c: 'ok', t: 'All tools in'};
+function farmTile(f) {
+  const batches = activeBatches(f.ent);
+  const stocked = sum(batches,'qty');
+  const count = livestockCount(f.ent);
+  const estimate = hasEstimatedLoss(batches);
+  return `<a class="farm-entry" data-farm="${f.k}" href="#/farm/${f.k}">
+    <span class="farm-mark">${I(FARM_ICONS[f.ent],19)}</span><b>${f.ent}</b>${I('chevron-right',17)}
+    <strong>${fmtN(count)}</strong><small>${estimate ? 'Estimated left' : 'On farm'}${stocked ? ' · ' + fmtN(stocked) + ' stocked' : f.ent === 'Goats' ? ' · 2 planned' : ''}</small></a>`;
+}
+
+const QUICK_LOGS = [
+  ['sales','Sale or gift','shopping-bag',{unit:'pieces'}],
+  ['bags','Feed bought','package',{}],
+  ['expenses','Expense','credit-card',{}],
+  ['mortality','Animal loss','activity',{}]
+];
+function quickLogs() {
+  return QUICK_LOGS.map(([col,label,icon,preset]) => addBtn(col,preset,label,'log-action',icon)).join('');
 }
 function viewHome() {
-  const paid = sum(S.sales, 'paid') + sum(S.rentals, 'paid');
-  const date = new Date().toLocaleDateString(undefined, {weekday:'long', day:'numeric', month:'long', timeZone:'Africa/Lagos'});
   return `<div class="stack dashboard">
-    <header class="page-head"><div><p>${date}</p><h1>Farm overview</h1></div>${more('records', 'Browse records')}</header>
-    <div class="overview">${tile('Spent so far', money(money3('all').o))}${tile('Payments recorded', money(paid))}${tile('Still owed', money(owedTotal()))}</div>
-    <section>${sec('Quick record')}<div class="record-actions">
-      ${addBtn('sales', {unit:'pieces'}, 'Sale or gift')}${addBtn('bags', {}, 'Feed purchase', 'btn btn-ghost')}
-      ${addBtn('expenses', {}, 'Expense', 'btn btn-ghost')}${addBtn('mortality', {}, 'Animal loss', 'btn btn-ghost')}
-    </div></section>
-    <div class="workgrid">
-      <section>${sec('Livestock', more('farms', 'Farms'))}<div class="farm-overview">${FARMS.map(farmTile).join('')}</div></section>
-      <section>${sec('Tasks', more('records/todos', 'All tasks'))}${homeTasks()}</section>
+    <header class="welcome"><div><h1>Farm log</h1>
+      <button class="btn btn-dark" data-act="record">${I('plus',19)} Add record</button></div>
+      <img src="${BRAND_LOGO}" alt=""></header>
+    <div class="log-actions" aria-label="Quick record">${quickLogs()}</div>
+    <section>${sec('Animals', more('records/batches','Manage batches'))}<div class="farm-overview">${FARMS.map(farmTile).join('')}</div></section>
+    <div class="home-secondary">
+      <section>${sec('To do', more('records/todos', 'All tasks'))}${homeTasks()}</section>
+      <section>${sec('Money', more('money','Open money'))}<div class="overview">${tile('Received', money(sum(S.sales,'paid')))}${tile('Spent', money(money3('all').o))}${tile('Still owed', money(owedTotal()))}</div></section>
     </div>
-    <details class="box"><summary>Daily checklist</summary>${todayBlocks(todayItems())}</details>
   </div>`;
 }
 function homeTasks() {
@@ -1520,7 +1472,7 @@ function homeTasks() {
 }
 /* ============ farms ============ */
 function viewFarms() {
-  return `<div class="stack"><section>${sec('Your farms', addBtn('batches', {}, 'New batch', 'btn btn-primary btn-sm'))}<div class="farm-overview">${FARMS.map(farmTile).join('')}<a class="farm-entry" href="#/farm/rental"><b>Tool Plug</b><strong>${sum(S.tools, t => toolStats(t).avail)}</strong><small>${esc(rentalStatus().t)}</small></a></div></section></div>`;
+  return `<div class="stack"><section>${sec('Your farms', addBtn('batches', {}, 'New batch', 'btn btn-primary btn-sm'))}<div class="farm-overview">${FARMS.map(farmTile).join('')}</div></section></div>`;
 }
 function batchCard(b) {
   const s = batchStats(b), pct = num(b.qty) ? Math.round(s.current / num(b.qty) * 100) : 0;
@@ -1565,7 +1517,6 @@ function goatSetup() {
   return pending && !pending.done ? `<section>${sec('Planned purchase', more('more/todo', 'Tasks'))}<div class="list">${ri({icon: 'shopping-bag', title: esc(pending.text), sub: esc(pending.notes), attrs: editAttrs('todos', pending.id)})}</div></section>` : '';
 }
 function viewFarm(k) {
-  if (k === 'rental') return viewRental();
   const f = farmOf(k); if (!f) return viewFarms();
   const ent = f.ent, all = S.batches.filter(b => b.ent === ent).sort((a, b) => (b.start || '').localeCompare(a.start || ''));
   const act = all.filter(b => b.status !== 'Closed'), closed = all.filter(b => b.status === 'Closed');
@@ -1573,12 +1524,9 @@ function viewFarm(k) {
   const t = today();
   const doses = S.doses.filter(d => d.ent === ent && (doseLate(d) || (d.status === 'Planned' && d.date >= t && d.date <= addDays(t, 7))));
   const meds = S.medicines.filter(m => m.ent === ent || m.ent === 'General' || !m.ent);
-  const mm = money3('month', ent), ma = money3('all', ent);
-  const guides = S.guides.filter(g => g.ent === ent);
   const pre = {ent};
-  const housing = ent === 'Catfish' ? ['tank', 'tanks'] : ent === 'Goats' ? ['goat house', 'goat houses'] : ['pen', 'pens'];
   return `${back('#/farms', 'Farms')}
-  <section class="fhero"><div class="fhero-txt"><span class="eyebrow">${ent}</span><h1>${fmtN(livestockCount(ent))}<span>${f.word} alive</span></h1><p>${act.length} active batch${act.length === 1 ? '' : 'es'} · ${units.length} ${housing[units.length === 1 ? 0 : 1]}</p></div></section>
+  <section class="fhero"><div class="fhero-txt"><span class="eyebrow">${ent}</span><h1>${fmtN(livestockCount(ent))}<span>${f.word} ${hasEstimatedLoss(act) ? 'estimated left' : 'on farm'}</span></h1><p>${fmtN(sum(act, 'qty'))} stocked · ${act.length === 1 && act[0].start ? `${Math.max(0, Math.floor(daysBetween(act[0].start, t) / 7))} weeks since stocking` : `${act.length} active batches`}</p></div></section>
   <div class="record-actions">${addBtn('sales', {ent, unit:'pieces'}, 'Sale or gift')}${addBtn('expenses', pre, 'Expense', 'btn btn-ghost')}${addBtn('bags', pre, 'Feed', 'btn btn-ghost')}${more('records','All record types')}</div>
   <div class="stack" style="margin-top:30px">
   ${ent === 'Goats' ? goatSetup() : ''}
@@ -1594,40 +1542,7 @@ function viewFarm(k) {
       ${doses.length ? doseRows(doses) : empty('Nothing planned for the next 7 days.', 'activity')}
       ${meds.length ? `<div class="chipline" style="margin-top:12px">${meds.map(m => `<span class="mchip" ${editAttrs('medicines', m.id)}>${esc(m.name)} <small>${fmtN(m.qty)} ${esc(m.unit || '')}</small>${medLow(m) ? pill('Low', 'warn') : ''}</span>`).join('')}</div>` : ''}</section>
   </div></details>
-  <section>${sec('This month', `<a class="more" href="#/money">Money${I('chevron-right', 15)}</a>`)}<div class="trio">${tile('Money in', money(mm.i))}${tile('Money out', money(mm.o))}${tile(mm.p >= 0 ? 'Profit' : 'Loss', money(mm.p), mm.p >= 0 ? 'pos' : 'neg')}</div></section>
-  <section>${sec('Since you started')}<div class="trio">${tile('Setup & building', money(sum(S.expenses.filter(e => e.ent === ent && e.cat === 'Setup & construction'), 'amount')))}${tile('Total spent', money(ma.o))}${tile(ma.p >= 0 ? 'Profit' : 'Still to earn back', money(Math.abs(ma.p)), ma.p >= 0 ? 'pos' : 'neg')}</div></section>
-  ${guides.length ? `<section>${sec('Guides')}<div class="list">${guides.map(g => ri({icon: 'book-open', title: esc(g.title), sub: esc(g.topic || ''), right: I('chevron-right', 18), attrs: `data-act="go" data-to="guide/${g.id}"`})).join('')}</div></section>` : ''}
   </div>`;
-}
-function viewRental() {
-  const out = S.rentals.filter(r => !r.returned).sort((a, b) => (a.due || '9').localeCompare(b.due || '9'));
-  const hist = S.rentals.filter(r => r.returned).sort((a, b) => (b.returned || '').localeCompare(a.returned || '')).slice(0, 12);
-  const invested = sum(S.tools, t => num(t.qty) * num(t.unitCost)) + sum(S.expenses.filter(e => e.ent === 'Tool Plug'), 'amount'), income = sum(S.rentals, 'amount') + sum(S.sales.filter(s => s.ent === 'Tool Plug'), 'total');
-  const by = {};
-  S.rentals.forEach(r => { const k = (r.renter || '').trim(); if (!k) return; const o = by[k] || (by[k] = {name: k, phone: '', n: 0, owe: 0}); o.n++; o.owe += Math.max(0, num(r.amount) - num(r.paid)); if (r.phone) o.phone = r.phone; });
-  const renters = Object.values(by).sort((a, b) => b.n - a.n);
-  const rentRow = r => ri({icon: 'tool', ic: rentalState(r) === 'Overdue' ? 'bad' : r.returned ? 'good' : 'gold',
-    title: `${esc(nameOf('tools', r.tool))}${num(r.qty) > 1 ? ' × ' + fmtN(r.qty) : ''} <span class="mute small" style="font-weight:500">with ${esc(r.renter)}</span>`,
-    sub: r.returned ? `Returned ${fmtDay(r.returned)} · ${fmtN(r.days)} day${num(r.days) === 1 ? '' : 's'}` : `Taken ${fmtDay(r.dateOut)}${r.due ? ' · due ' + fmtDay(r.due) : ''}${r.phone ? ' · ' + esc(r.phone) : ''}`,
-    right: `${money(r.amount)}${num(r.amount) - num(r.paid) > 0 ? `<button class="btn btn-sm btn-ghost" data-act="paidRent" data-id="${r.id}">Paid</button>` : ''}${!r.returned ? `<button class="btn btn-sm btn-dark" data-act="qreturn" data-id="${r.id}">Returned</button>` : ''}`,
-    attrs: editAttrs('rentals', r.id)});
-  return `${back('#/farms', 'Farms')}
-  <section class="fhero"><span class="tool-art">${I('tool', 72)}</span><div class="fhero-txt"><span class="eyebrow">Tool Plug</span><h1>${money(income)}<span>earned</span></h1><p>${money(invested)} spent setting up · ${income - invested >= 0 ? money(income - invested) + ' profit' : money(invested - income) + ' left to earn back'}</p></div></section>
-  <div class="qrow">${qbtn('rent', {}, true)}${addBtn('tools', {}, 'Add tool', 'qbtn', '').replace('Add tool', `<span class="qi">${I('plus', 20)}</span>Add tool`)}</div>
-  <div class="stack" style="margin-top:30px">
-  <section>${sec(`Out now <small>${out.length ? fmtN(sum(out, 'qty')) + ' tools' : ''}</small>`)}${out.length ? `<div class="list">${out.map(rentRow).join('')}</div>` : empty('All your tools are in.', 'check-circle')}</section>
-  <section>${sec('Your tools')}
-    <div class="bgrid">${S.tools.map(t => { const s = toolStats(t); return `<div class="bcard" ${editAttrs('tools', t.id)} style="cursor:pointer">
-      <div class="bc-top"><span class="mute small">${esc(t.cat || '')}</span><span class="grow"></span>${num(t.rate) ? pill(money(t.rate) + ' / day', 'yel') : pill('Set price', 'warn')}</div>
-      <h3>${esc(t.name)}</h3>
-      <div class="bc-count"><b>${fmtN(s.avail)}</b><span>of ${fmtN(t.qty)} free</span></div>
-      <div class="bc-meta"><span>Rented ${s.times}×</span><span>Earned ${money(s.income)}</span>${s.cost ? `<span class="${s.profit >= 0 ? 'pos' : 'neg'}">${s.profit >= 0 ? 'Paid back' : Math.round(s.roi) + '% paid back'}</span>` : ''}</div>
-      ${s.avail > 0 ? `<div><button class="btn btn-sm btn-primary" data-act="q" data-q="rent" data-preset="${esc(JSON.stringify({tool: t.id}))}">Rent out</button></div>` : ''}
-    </div>`; }).join('')}</div></section>
-  <div class="two">
-    <section>${sec('Renters')}${renters.length ? `<div class="list">${renters.map(o => ri({icon: 'user', title: esc(o.name), sub: `${o.n} rental${o.n === 1 ? '' : 's'}${o.phone ? ' · ' + esc(o.phone) : ''}`, right: o.owe ? `<span class="neg">${money(o.owe)}</span>` : ''})).join('')}</div>` : empty('No renters yet.', 'users')}</section>
-    <section>${sec('Returned')}${hist.length ? `<div class="list">${hist.map(rentRow).join('')}</div>` : empty('No returns yet.', 'rotate-ccw')}</section>
-  </div></div>`;
 }
 function viewBatch(id) {
   const b = byId('batches', id);
@@ -1643,29 +1558,24 @@ function viewBatch(id) {
   S.checkins.filter(x => x.batch === id && (x.flag !== 'All fine' || x.note)).forEach(x => ev.push({d: x.date, c: x.created, col: 'checkins', id: x.id, icon: 'alert-circle', ic: 'warn', title: x.flag, sub: x.note || ''}));
   S.expenses.filter(x => x.batch === id).forEach(x => ev.push({d: x.date, c: x.created, col: 'expenses', id: x.id, icon: 'credit-card', title: x.desc, sub: x.cat, right: `-${money(x.amount)}`}));
   ev.sort((a, b) => (b.d || '').localeCompare(a.d || '') || (b.c || 0) - (a.c || 0));
-  const planned = S.doses.filter(x => x.batch === id && x.status === 'Planned');
   return `${back(f.k ? '#/farm/' + f.k : '#/farms', f.k ? b.ent : 'Farms')}
   <section class="panel">
     <div class="row">${farm(b.ent)}<span class="mute small">${esc(b.type || '')}</span>${pill(b.status || 'Active', b.status === 'Closed' ? '' : 'good')}<span class="grow"></span>${editBtns('batches', b.id)}</div>
     <h1 style="margin-top:10px">${esc(b.name)}</h1>
-    <div class="meta" style="margin-top:6px">${s.unit ? `<span>${I('tag', 14)}${esc(s.unit.label)}</span>` : ''}<span>${I('calendar', 14)}Arrived ${fmtDate(b.start)}</span><span>${I('clock', 14)}${s.age} days old</span>${b.supplier ? `<span>${I('map-pin', 14)}${esc(b.supplier)}</span>` : ''}</div>
+    <div class="meta" style="margin-top:6px">${s.unit ? `<span>${I('tag', 14)}${esc(s.unit.label)}</span>` : ''}<span>${I('calendar', 14)}Arrived ${fmtDate(b.start)}</span><span>${I('clock', 14)}${Math.floor(s.age / 7)} weeks since stocking</span>${b.supplier ? `<span>${I('map-pin', 14)}${esc(b.supplier)}</span>` : ''}</div>
     <div class="big-count"><b>${fmtN(s.current)}</b><span>of ${fmtN(b.qty)} ${f.word} alive</span></div>
     <div class="track lg"><i style="width:${pct}%"></i></div>
     ${s.withdrawal ? `<p class="note warn" style="margin-top:16px">${I('shield', 17)}<span>Medicine withdrawal: do not sell or eat until <b>${fmtDate(s.withdrawal)}</b>.</span></p>` : ''}
     <div class="tiles">${tile('Died', fmtN(s.dead) + ` <small class="mute" style="font-size:13px">${s.mortRate.toFixed(1)}%</small>`, s.dead ? 'neg' : '')}${tile('Sold', fmtN(s.sold))}${tile('Avg weight', fmtW(s.avg))}
       ${tile('Total weight', s.biomass ? fmtN(s.biomass.toFixed(1)) + ' kg' : '—')}${tile('Feed given', fmtN(s.feed) + ' kg' + (s.feedCost ? ` <small class="mute" style="font-size:12.5px;display:block;font-family:var(--f-ui);font-weight:500">${money(Math.round(s.feedCost))}</small>` : ''))}${tile('FCR', s.fcr ? s.fcr.toFixed(2) : '—')}
       ${tile('Spent', money(Math.round(s.purchase + s.expense + s.feedCost)))}${tile('Sales', money(s.income))}${tile(s.profit >= 0 ? 'Profit' : 'Loss', money(s.profit), s.profit >= 0 ? 'pos' : 'neg')}</div>
-    ${sellWindow(b, s)}
-  </section>
+    </section>
   ${b.status === 'Closed' ? batchReport(b, s, f) : ''}
-  <div class="qrow" style="margin-top:14px">${['death', 'feed', 'weight', 'medicine', 'sale', 'expense'].map(q => qbtn(q, pre)).join('')}</div>
+  <div class="record-actions" style="margin-top:14px">${addBtn('mortality',pre,'Log loss')}${addBtn('feedlog',pre,'Log feed','btn btn-ghost')}${addBtn('weights',pre,'Log weight','btn btn-ghost')}${addBtn('sales',{...pre,unit:'pieces'},'Sale or gift','btn btn-ghost')}</div>
   <div class="stack" style="margin-top:30px">
-  ${medChartSection(b)}
-  ${feedGuide(b, s)}
-  ${growthChart(b)}
-  ${costSheet(b, true)}
-  ${lossSales(b, s, f)}
   <section>${sec('Activity')}${ev.length ? `<div class="list">${ev.slice(0, 60).map(x => ri({icon: x.icon, ic: x.ic || '', title: esc(x.title), sub: `${fmtDay(x.d)}${x.sub ? ' · ' + esc(x.sub) : ''}`, right: x.right || '', attrs: editAttrs(x.col, x.id)})).join('')}</div>` : empty('Nothing recorded yet. Use the buttons above to record deaths, feed, weight, medicine and sales.', 'list')}</section>
+  <details class="box"><summary>Weights and costs</summary><div class="stack">${growthChart(b)}${costSheet(b, true)}${lossSales(b, s, f)}</div></details>
+  <details class="box"><summary>Medication records</summary>${medChartSection(b)}</details>
   ${b.status !== 'Closed' ? `<div><button class="btn btn-ghost" data-act="closeBatch" data-id="${b.id}">${I('check-circle', 16)}Close batch (all sold)</button></div>` : ''}
   </div>`;
 }
@@ -1674,7 +1584,7 @@ function viewBatch(id) {
 function viewMoney() {
   const p = UI.period, pl = PERIODS.find(x => x[0] === p)[1].toLowerCase();
   const m = money3(p), mf = UI.moneyEnt || '';
-  const received = sum(S.sales.filter(r => inPeriod(r.date, p)), 'paid') + sum(S.rentals.filter(r => inPeriod(r.dateOut, p)), 'paid');
+  const received = sum(S.sales.filter(r => inPeriod(r.date, p)), 'paid');
   const ledgerEnts = [...new Set([...ENTS, ...ledger().map(x => x.ent).filter(Boolean)])];
   const ents = ledgerEnts.map(e => { const a = m.L.filter(x => x.ent === e); return {e, i: sum(a.filter(x => x.dir === 'in'), 'amount'), o: sum(a.filter(x => x.dir === 'out'), 'amount')}; }).filter(r => r.i || r.o);
   const mx = Math.max(1, ...ents.map(r => Math.max(r.i, r.o)));
@@ -1683,38 +1593,37 @@ function viewMoney() {
   const all = ledger();
   const md = months.map(x => { const a = all.filter(y => (y.date || '').slice(0, 7) === x); return {m: x, i: sum(a.filter(y => y.dir === 'in'), 'amount'), o: sum(a.filter(y => y.dir === 'out'), 'amount')}; });
   const cmx = Math.max(1, ...md.map(x => Math.max(x.i, x.o)));
-  const owing = [...S.sales.filter(r => num(r.total) - num(r.paid) > 0).map(r => ({r, col: 'sales', who: r.buyer || 'Buyer', what: r.item, bal: num(r.total) - num(r.paid), act: 'paidSale'})),
-    ...S.rentals.filter(r => num(r.amount) - num(r.paid) > 0).map(r => ({r, col: 'rentals', who: r.renter, what: nameOf('tools', r.tool) + ' rental', bal: num(r.amount) - num(r.paid), act: 'paidRent'}))];
+  const owing = S.sales.filter(r => num(r.total) - num(r.paid) > 0).map(r => ({r, col: 'sales', who: r.buyer || 'Buyer', what: r.item, bal: num(r.total) - num(r.paid), act: 'paidSale'}));
   const L = m.L.filter(x => !mf || x.ent === mf), shown = L.slice(0, UI.moneyMore ? 400 : 25);
   const ym = today().slice(0, 7);
   const staff = S.staff.filter(s => s.active !== 'No');
   return `<div class="stack">
   <section class="hero">
     <span class="eyebrow">Money · ${pl}</span>
-    <div class="hero-num" style="margin-top:8px"><span>Sales and rentals less costs</span><b>${money(m.p)}</b></div>
+    <div class="hero-num" style="margin-top:8px"><span>Sales less costs</span><b>${money(m.p)}</b></div>
     <div class="hero-split"><div><span>Payments on these transactions</span><b>${money(received)}</b></div><div><span>Money out</span><b>${money(m.o)}</b></div><div><span>Owed to you</span><b>${money(owedTotal())}</b></div></div>
     ${periodPicker()}
   </section>
-  <div class="qrow">${qbtn('sale', {}, true)}<button class="qbtn" data-act="go" data-to="more/sales"><span class="qi">${I('list', 20)}</span>All sales</button>${qbtn('expense')}${qbtn('pay')}<button class="qbtn" data-act="ledgerCsv"><span class="qi">${I('download', 20)}</span>Download</button></div>
-  <div class="two">
+  <div class="record-actions">${addBtn('sales',{unit:'pieces'},'Sale or gift')}${addBtn('expenses',{},'Expense','btn btn-ghost')}${more('records/sales','All sales')}</div>
+  <details class="box"><summary>Spending and sales charts</summary><div class="two">
     <section>${sec('Each farm')}<div class="box">${ents.length ? `<div class="hbars">${ents.map(r => `<div class="hbar"><span>${farm(r.e)}</span><div class="bars"><i style="width:${r.i / mx * 100}%;background:var(--gold)"></i><i style="width:${r.o / mx * 100}%;background:var(--ink)"></i></div><div class="v ${r.i - r.o >= 0 ? 'pos' : 'neg'}">${money(r.i - r.o)}<small>${money(r.i)} in · ${money(r.o)} out</small></div></div>`).join('')}</div>
       <div class="legend"><span><i style="background:var(--gold)"></i>Money in</span><span><i style="background:var(--ink)"></i>Money out</span></div>` : `<p class="mute" style="margin:0">No money recorded ${pl}.</p>`}</div></section>
     <section>${sec('Last 6 months')}<div class="box"><div class="chart">
       <div class="gl" style="top:18px"><span>${money(cmx)}</span></div><div class="gl" style="top:calc(18px + (100% - 44px) / 2)"><span>${money(cmx / 2)}</span></div>
       ${md.map(x => `<div class="mon" title="${monthName(x.m)}: in ${money(x.i)}, out ${money(x.o)}"><div class="pair"><div class="bar in" style="height:${x.i / cmx * 100}%"></div><div class="bar out" style="height:${x.o / cmx * 100}%"></div></div><small>${monthName(x.m).split(' ')[0]}</small></div>`).join('')}
     </div><div class="legend"><span><i style="background:var(--gold)"></i>Money in</span><span><i style="background:var(--ink)"></i>Money out</span></div></div></section>
-  </div>
+  </div></details>
   ${owing.length ? `<section>${sec(`Owed to you <small>${money(sum(owing, 'bal'))}</small>`)}<div class="list">${owing.map(o => ri({icon: 'user', ic: 'warn', title: esc(o.who), sub: `${esc(o.what)} · ${fmtDay(o.r.date || o.r.dateOut)}${o.r.phone ? ' · ' + esc(o.r.phone) : ''}`, right: `<span class="neg">${money(o.bal)}</span><button class="btn btn-sm btn-ghost" data-act="${o.act}" data-id="${o.r.id}">Paid</button>`, attrs: editAttrs(o.col, o.r.id)})).join('')}</div></section>` : ''}
   <section>${sec('Activity', `<div class="seg">${['', ...ledgerEnts].map(e => `<button class="${mf === e ? 'on' : ''}" data-act="mf" data-v="${e}">${e || 'All'}</button>`).join('')}</div>`)}
     ${shown.length ? `<div class="list">${shown.map(x => ri({icon: x.dir === 'in' ? 'arrow-down-left' : 'arrow-up-right', ic: x.dir === 'in' ? 'gold' : '', title: esc(x.desc || x.cat), sub: `${farm(x.ent)} · ${esc(x.cat)} · ${(x.date ? fmtDay(x.date) : 'Date unrecorded')}`, right: x.dir === 'in' ? `<span class="pos">+${money(x.amount)}</span>` : `-${money(x.amount)}`, attrs: x.col ? editAttrs(x.col, x.id) : ''})).join('')}</div>
       ${L.length > shown.length ? `<div style="margin-top:12px"><button class="btn btn-ghost" data-act="moneyMore">Show all ${L.length}</button></div>` : ''}` : empty('Nothing in this period.', 'dollar-sign')}</section>
   <details class="box"><summary>Monthly reports</summary>${monthReport()}</details>
   <details class="box"><summary>Top buyers</summary>${topBuyers()}</details>
-  <section>${sec('Staff & salaries', addBtn('staff', {}, 'Add staff', 'btn btn-ghost btn-sm'))}
+  <details class="box"><summary>Staff & salaries</summary><section>${sec('Staff & salaries', addBtn('staff', {}, 'Add staff', 'btn btn-ghost btn-sm'))}
     ${staff.length ? `<div class="list">${staff.map(s => { const paid = sum(S.payroll.filter(x => x.staff === s.id && x.period === ym), 'net');
       return ri({icon: 'user', title: esc(s.name) + (s.role ? ` <span class="mute small" style="font-weight:500">${esc(s.role)}</span>` : ''), sub: `${money(s.rate)} / ${s.payType === 'Daily' ? 'day' : 'month'}${s.phone ? ' · ' + esc(s.phone) : ''}`,
         right: paid ? pill('Paid ' + money(paid), 'good') : `<button class="btn btn-sm btn-primary" data-act="q" data-q="pay" data-preset="${esc(JSON.stringify({staff: s.id}))}">Pay</button>`, attrs: editAttrs('staff', s.id)}); }).join('')}</div>` : empty('Add the people who work on the farm. Paying them takes two taps.', 'users')}
-    ${S.payroll.length ? `<div class="list" style="margin-top:8px">${[...S.payroll].sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 6).map(p => ri({icon: 'dollar-sign', title: `${esc(nameOf('staff', p.staff))} · ${p.period ? monthName(p.period) : ''}`, sub: fmtDay(p.date) + (num(p.deduct) ? ' · ' + money(p.deduct) + ' deducted' : ''), right: '-' + money(p.net), attrs: editAttrs('payroll', p.id)})).join('')}</div>` : ''}</section>
+    ${S.payroll.length ? `<div class="list" style="margin-top:8px">${[...S.payroll].sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 6).map(p => ri({icon: 'dollar-sign', title: `${esc(nameOf('staff', p.staff))} · ${p.period ? monthName(p.period) : ''}`, sub: fmtDay(p.date) + (num(p.deduct) ? ' · ' + money(p.deduct) + ' deducted' : ''), right: '-' + money(p.net), attrs: editAttrs('payroll', p.id)})).join('')}</div>` : ''}</section></details>
   </div>`;
 }
 
@@ -1723,19 +1632,17 @@ const MORE = [
   ['sales', 'Sales & gifts', 'shopping-bag', () => { const o = sum(S.sales, r => Math.max(0, num(r.total) - num(r.paid))); return `${S.sales.length} sale${S.sales.length === 1 ? '' : 's'}${o ? ' · ' + money(o) + ' owed' : ''}`; }],
   ['forecast', 'Forecast & budget', 'bar-chart-2', () => 'Estimated prices, costs and sale dates'],
   ['costs', 'Feed costs', 'package', () => 'Feed use and cost per animal'],
-  ['assistant', 'Assistant', 'message-circle', () => 'Log an entry in your own words'],
-  ['money', 'Money & reports', 'dollar-sign', () => 'Transactions, monthly report and payroll'],
   ['buyers', 'Buyers', 'users', () => { const n = buyerList().length; return n ? `${n} buyer${n === 1 ? '' : 's'}` : 'Saved from your sales'; }],
   ['shopping', 'Shopping list', 'shopping-cart', () => { const n = shoppingItems().length; return n ? `${n} to buy` : 'Nothing to buy'; }],
   ['stock', 'What I have', 'package', () => `${S.inventory.length} item${S.inventory.length === 1 ? '' : 's'}`],
   ['todo', 'Tasks', 'check-square', () => { const n = S.todos.filter(t => !t.done).length; return n ? `${n} open` : 'All done'; }],
   ['medicines', 'Medicines', 'activity', () => `${S.medicines.length} in your list`],
-  ['guides', 'How-to guides', 'book-open', () => `${S.guides.length} guide${S.guides.length === 1 ? '' : 's'}`],
   ['lessons', 'Mistakes & lessons', 'edit-3', () => `${S.mistakes.length} written down`],
   ['shops', 'Shops & suppliers', 'map-pin', () => `${S.shops.length} saved`],
   ['settings', 'Settings & backup', 'settings', () => S.settings.lastBackup ? 'Last backup ' + fmtDay(S.settings.lastBackup) : 'Name, currency, backup']
 ];
 function viewMore(s) {
+  if (s === 'money') return viewMoney();
   if (s && MORE.some(m => m[0] === s)) return back('#/more', 'More') + `<div class="stack">${MORE_VIEWS[s]()}</div>`;
   return `<div class="stack"><section>${sec('More')}<div class="list">${MORE.map(([k, l, ic, sub]) => ri({icon: ic, title: l, sub: sub(), right: I('chevron-right', 18), attrs: `data-act="go" data-to="more/${k}"`})).join('')}</div></section></div>`;
 }
@@ -1764,10 +1671,8 @@ const MORE_VIEWS = {
       ${list.length ? Object.keys(months).map(ym => `<section>${sec(`${ym ? monthLong(ym) : 'No date'} <small>${money(sum(months[ym], 'total'))}</small>`)}<div class="list">${months[ym].map(saleRow).join('')}</div></section>`).join('')
         : `<section>${empty(owingOnly ? 'Nobody owes you for a sale.' : 'No sales yet.', 'shopping-bag')}</section>`}`;
   },
-  money: () => viewMoney(),
   forecast: () => viewForecast(),
   costs: () => viewCosts(),
-  assistant: () => viewChat(),
   shopping() {
     const toBuy = shoppingItems(), groups = {};
     toBuy.forEach(i => (groups[i.shop || ''] = groups[i.shop || ''] || []).push(i));
@@ -1793,10 +1698,6 @@ const MORE_VIEWS = {
         sub: `${farm(m.ent || 'General')}${m.purpose ? ' · ' + esc(m.purpose) : ''}${num(m.withdrawal) ? ' · ' + fmtN(m.withdrawal) + ' days withdrawal' : ''}${m.expiry ? ' · expires ' + fmtDate(m.expiry) : ''}`,
         right: `${fmtN(m.qty)} <small class="mute" style="font-family:var(--f-ui);font-weight:500">${esc(m.unit || '')}</small>${medLow(m) ? pill('Low', 'warn') : ''}${ex === 'expired' ? pill('Expired', 'bad') : ''}`, attrs: editAttrs('medicines', m.id)}); }).join('')}</div>` : empty('Add each vaccine, drug and vitamin with its dose, withdrawal days and stock.', 'activity')}</section>
       ${S.doses.length ? `<section>${sec('Medication history')}${doseRows([...S.doses].sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 30).reverse())}</section>` : ''}`;
-  },
-  guides() {
-    const gs = [...S.guides].sort((a, b) => ENTS.indexOf(a.ent) - ENTS.indexOf(b.ent) || a.title.localeCompare(b.title));
-    return `<section>${sec('How-to guides', addBtn('guides', {}, 'Add guide', 'btn btn-primary btn-sm'))}${gs.length ? `<div class="list">${gs.map(g => ri({icon: 'book-open', title: esc(g.title), sub: `${farm(g.ent)} · ${String(g.steps || '').split('\n').filter(x => x.trim()).length} steps`, right: I('chevron-right', 18), attrs: `data-act="go" data-to="guide/${g.id}"`})).join('')}</div>` : empty('Write down how you do things, step by step.', 'book-open')}</section>`;
   },
   lessons() {
     const ms = [...S.mistakes].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
@@ -1826,16 +1727,6 @@ const MORE_VIEWS = {
     <section><button class="btn btn-danger" data-act="reset">${I('trash-2', 16)}Delete all records</button></section>`;
   }
 };
-function viewGuide(id) {
-  const g = byId('guides', id);
-  if (!g) return back('#/more/guides', 'Guides') + empty('Guide not found.');
-  const steps = String(g.steps || '').split('\n').map(s => s.replace(/^\s*(\d+[.)]|[-•*])\s*/, '').trim()).filter(Boolean);
-  const f = FARMS.find(x => x.ent === g.ent);
-  return `${back(f ? '#/farm/' + f.k : '#/more/guides', f ? f.ent : 'Guides')}<section class="panel"><div class="row">${farm(g.ent)}<span class="mute small">${esc(g.topic || '')}</span><span class="grow"></span>${editBtns('guides', g.id)}</div>
-    <h1 style="margin:10px 0 18px">${esc(g.title)}</h1><ol class="steps">${steps.map(s => `<li><span>${esc(s)}</span></li>`).join('')}</ol>
-    ${g.notes ? `<p class="note" style="margin-top:18px">${I('info', 17)}<span>${esc(g.notes)}</span></p>` : ''}</section>`;
-}
-
 /* ============ quick record sheets ============ */
 let Q = null;
 const chips = (name, opts, val) => `<div class="chips">${opts.map(o => { o = typeof o === 'object' ? o : {v: o, l: o};
@@ -1852,8 +1743,10 @@ const firstBatch = ent => (activeBatches(ent)[0] || {}).id || '';
 const SALE_ITEM = {Catfish: 'Catfish', Broilers: 'Broilers', Turkeys: 'Turkeys', Goats: 'Goats', General: 'Other'};
 
 const QT = {
-  pick: {t: 'What do you want to record?', icon: 'plus', noSave: true,
-    body: () => `<div class="pick-grid">${Object.entries(QT_META).map(([k, [l, ic, d]]) => `<button type="button" class="pick" data-act="q" data-q="${k}" data-preset="{}"><span class="qi">${I(ic, 20)}</span><span><b>${l}</b><small>${d}</small></span></button>`).join('')}</div>`},
+  pick: {t:'Add a record', icon:'plus', noSave:true,
+    body: () => `<div class="log-actions">${quickLogs()}
+    ${addBtn('feedlog',{},'Feed used','log-action','package')}${addBtn('weights',{},'Weight check','log-action','bar-chart-2')}
+    ${addBtn('todos',{},'Task','log-action','check-square')}${addBtn('batches',{},'New batch','log-action','layers')}</div>`},
   sale: {
     t: v => v.id ? 'Change this sale' : 'Record a sale', icon: 'shopping-bag',
     init: p => {
@@ -2061,35 +1954,6 @@ const QT = {
     },
     full: v => ['doses', {ent: v.ent, batch: v.batch, med: v.med, dose: v.dose, date: v.date}]
   },
-  rent: {
-    t: 'Rent out a tool', icon: 'tool',
-    init: p => { const t = byId('tools', p.tool) || S.tools.find(x => toolStats(x).avail > 0) || S.tools[0]; return {tool: t ? t.id : '', qty: 1, renter: '', phone: '', days: 1, rate: t ? t.rate : '', pay: 'later', date: today()}; },
-    onSet(v, k) { if (k === 'tool') { const t = byId('tools', v.tool); v.rate = t ? t.rate : ''; v.qty = 1; } if (k === 'renter') { const r = [...S.rentals].reverse().find(x => x.renter === v.renter); if (r && r.phone) v.phone = r.phone; } },
-    calc: v => round(num(v.qty) * num(v.rate) * num(v.days)),
-    outs: v => ({total: money(QT.rent.calc(v))}),
-    body(v) {
-      if (!S.tools.length) return `<div class="empty">${I('tool', 20)}<div>Add your tools first.</div>${addBtn('tools', {}, 'Add a tool', 'btn btn-dark btn-sm')}</div>`;
-      const t = byId('tools', v.tool), renters = recent(S.rentals.map(r => r.renter), 6);
-      return `${qf('Which tool?', chips('tool', S.tools.map(x => { const s = toolStats(x); return {v: x.id, l: x.name, sub: `${fmtN(s.avail)} free${num(x.rate) ? ' · ' + money(x.rate) + '/day' : ''}`, dis: s.avail <= 0}; }), v.tool))}
-        ${qf('How many?', stepper('qty', v.qty))}
-        ${qf('For how many days?', stepper('days', v.days, {unit: 'days'}) + chips('days', [1, 2, 3, 5, 7].map(n => ({v: n, l: n + (n === 1 ? ' day' : ' days')})), v.days))}
-        ${qf(t && num(t.rate) ? 'Price per day' : 'Price per day (saved for next time)', qin('rate', v.rate, {type: 'number', pre: S.settings.currency, ph: '0'}))}
-        <div class="qtotal"><span>To collect</span><b data-q-out="total">${money(QT.rent.calc(v))}</b></div>
-        ${qf('Renter', (renters.length ? chips('renter', renters, v.renter) : '') + qin('renter', v.renter, {ph: 'Name'}) + qin('phone', v.phone, {type: 'tel', ph: 'Phone (optional)'}))}
-        ${qf('Payment', chips('pay', [{v: 'now', l: 'Paid now'}, {v: 'later', l: 'Pays on return'}], v.pay))}`;
-    },
-    async save(v) {
-      const t = byId('tools', v.tool); if (!t) return 'Choose a tool';
-      if (!v.renter.trim()) return 'Enter the renter’s name';
-      const avail = toolStats(t).avail;
-      if (num(v.qty) > avail && !(await ask(`Only ${avail} ${t.name} free right now. Save anyway?`, {ok: 'Save anyway'}))) return 'Not saved';
-      if (!num(t.rate) && num(v.rate)) t.rate = num(v.rate);
-      const amount = QT.rent.calc(v);
-      add('rentals', {renter: v.renter.trim(), phone: v.phone, tool: t.id, qty: num(v.qty), dateOut: today(), due: addDays(today(), Math.max(1, num(v.days))), returned: '', days: num(v.days), rate: num(v.rate), amount, paid: v.pay === 'now' ? amount : 0, deposit: '', notes: ''});
-      return `${t.name} rented to ${v.renter.trim()}`;
-    },
-    full: v => ['rentals', {tool: v.tool, qty: v.qty, renter: v.renter, phone: v.phone}]
-  },
   pay: {
     t: 'Pay salary', icon: 'dollar-sign',
     init: p => { const s = byId('staff', p.staff) || S.staff.find(x => x.active !== 'No'); return {staff: s ? s.id : '', period: today().slice(0, 7), days: 26, bonus: '', deduct: '', method: 'Cash'}; },
@@ -2169,7 +2033,7 @@ $('#sheet').addEventListener('input', e => {
 });
 $('#sheet').addEventListener('change', e => { const el = e.target.closest('[data-q-in]'); if (el && el.type === 'date' && Q) { sp(Q.v, el.dataset.qIn, el.value); if (QT[Q.type].onSet) QT[Q.type].onSet(Q.v, el.dataset.qIn); renderQ(); } });
 
-/* ============ medication charts, feeding guide, growth, reminders ============ */
+/* ============ medication and growth ============ */
 const CHART_NOTE = 'A common starting chart. Vaccine brands and timing differ, so check it with your vet or hatchery and change any dose.';
 const CHARTS = {
   Broilers: [
@@ -2253,27 +2117,6 @@ function medChartSection(b) {
       return (open.length ? `<div class="list">${open.map(row).join('')}</div>` : empty('All doses on this chart are done.', 'check-circle')) +
         (done.length ? `<details class="closed"><summary>${done.length} already given ${I('chevron-down', 15)}</summary><div class="list">${done.map(row).join('')}</div></details>` : ''); })()}
     ${next ? `<p class="small mute" style="margin:10px 2px 0">Tap ${I('bell', 13)} to put a reminder in your phone's calendar.</p>` : ''}</section>`;
-}
-const BROILER_G = [25, 55, 90, 125, 155, 180, 195], TURKEY_G = [20, 40, 65, 95, 125, 150, 175, 200, 230, 230, 230, 230, 280];
-const FISH_GUIDE = [[5, 8, '0.8–1.5 mm'], [20, 5, '1.5–2 mm'], [50, 4, '2–3 mm'], [200, 3, '3–4.5 mm'], [500, 2, '4.5–6 mm'], [1e9, 1.5, '6–9 mm']];
-function feedGuide(b, s) {
-  if (b.status === 'Closed' || !s.current) return '';
-  let big, line, small = 'A rough guide. Give what they finish in about 15 minutes and adjust.';
-  if (b.ent === 'Catfish') {
-    if (!s.avg) return `<section>${sec('Feeding guide')}<div class="guide"><span class="eyebrow">Catfish</span>${fishPlan(b) ? `<b class="big" style="font-size:24px">${esc(fishPlan(b))}</b>` : ''}<p>Weigh a few fish to see how much to feed each day.</p><div style="margin-top:8px">${qbtn('weight', {batch: b.id, ent: b.ent}, true)}</div></div></section>`;
-    const g = FISH_GUIDE.find(x => s.avg < x[0]);
-    big = `${fmtN(Math.round(s.biomass * g[1] / 100 * 10) / 10)} kg a day`;
-    line = `${g[2]} pellets · about ${g[1]}% of their body weight, split into 2–3 feeds`;
-    const plan = fishPlan(b); if (plan) line += `<br><b style="color:#fff">Your plan now:</b> ${esc(plan)}`;
-  } else if (b.ent === 'Broilers' || b.ent === 'Turkeys') {
-    if (!b.start) return '';
-    const wk = Math.max(1, Math.ceil(s.age / 7)), tbl = b.ent === 'Broilers' ? BROILER_G : TURKEY_G;
-    const g = tbl[Math.min(wk, tbl.length) - 1];
-    big = `${fmtN(Math.round(g * s.current / 100) / 10)} kg a day`;
-    const type = s.age <= 21 ? 'Starter' : 'Finisher';
-    line = `${type} · about ${g} g per bird in week ${wk}, for ${fmtN(s.current)} birds`;
-  } else return '';
-  return `<section>${sec('Feeding guide')}<div class="guide"><span class="eyebrow">Today</span><b class="big">${big}</b><p>${line}</p><small>${small}</small></div></section>`;
 }
 function growthChart(b) {
   const ws = S.weights.filter(w => w.batch === b.id && w.date && num(w.avg)).sort((x, y) => x.date.localeCompare(y.date));
@@ -2517,7 +2360,6 @@ function routineSection(ent) {
 }
 const ordinal = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
 /* Zim's catfish feed plan: days since stocking -> feed */
-const FISH_PLAN = [[3, 'Aller Aqua 1.5 mm'], [33, 'New Hope or Aller Aqua 2 mm'], [63, 'Blue Crown 3 mm'], [1e9, 'Blue Crown 4.5 mm or bigger']];
 function birdFeed(b) { const d = dayOfAge(b, today()); return d && d > 21 ? 'Broiler finisher' : 'Broiler starter'; }
 function suggestedFeed(b) {
   if (!b) return '';
@@ -2544,18 +2386,6 @@ function feedStage(b) {
     if (d > 3) return {key: '2mm', feed: 'New Hope or Aller Aqua 2 mm', from: addDays(b.start, 4)}; }
   return null;
 }
-function sellWindow(b, s) {
-  if (!b.start || b.status === 'Closed' || !s.current) return '';
-  const born = addDays(b.start, -num(b.ageDays)); let from, to, what;
-  if (b.ent === 'Broilers') { from = addDays(born, 42); to = addDays(born, 56); what = 'Broilers are usually sold at 6 to 8 weeks, around 2 to 2.5 kg live.'; }
-  else if (b.ent === 'Turkeys') { from = addDays(born, 150); to = addDays(born, 180); what = 'Turkeys are usually sold from about 5 to 6 months. Christmas is the busiest time.'; }
-  else if (b.ent === 'Catfish') { from = addDays(b.start, 120); to = addDays(b.start, 180); what = 'Catfish usually reach table size (about 1 kg) 4 to 6 months after stocking as juveniles.'; }
-  else return '';
-  const left = daysBetween(today(), from);
-  return `<p class="note" style="margin-top:16px">${I('tag', 17)}<span><b>Selling window: ${fmtDate(from)} to ${fmtDate(to)}</b>${left > 0 ? ` (in about ${left} days)` : left > -daysBetween(from, to) ? ' (now)' : ''}. ${what}</span></p>`;
-}
-function fishPlan(b) { if (!b.start) return ''; const d = Math.max(0, daysBetween(b.start, today())); return (FISH_PLAN.find(x => d <= x[0]) || [])[1] || ''; }
-
 /* ============ feed bags & cost sheets ============ */
 /* split a shared cost by animals alive now (so dead ones don't carry new costs) */
 function aliveShares(ids) {
@@ -2632,7 +2462,6 @@ function viewCosts() {
   </div>`;
 }
 
-/* ============ the assistant (chat) ============ */
 function finishBag(g, date, batches, opened) {
   g.opened = opened || g.opened || g.bought; g.finished = date; g.batches = [...batches];
   const size = num(g.size) || 25;
@@ -2641,556 +2470,60 @@ function finishBag(g, date, batches, opened) {
   if (next) { next.opened = date; if (!(next.batches || []).length) next.batches = [...batches]; }
   return next;
 }
-const CHAT_KEY = 'zimsAgro.chat';
-let CHAT = (() => { try { return JSON.parse(localStorage.getItem(CHAT_KEY)) || []; } catch (e) { return []; } })();
-let chatBusy = null, chatAsk = null;
-const saveChat = () => { try { localStorage.setItem(CHAT_KEY, JSON.stringify(CHAT.slice(-40))); } catch (e) {} };
-const EXAMPLES = ['Sold 10 broilers for 55,000 to Ada', 'Bought 2 bags of finisher at 23k each', 'Finisher bag finished', '3 broilers died', 'Mommy paid 20k', 'Who owes me?', 'What is left to do today?', 'How many died this week?'];
-function askCard() {
-  if (SAMPLE_OFF) return '';
-  return `<section class="askcard">
-    <div class="ask-head"><span class="ico">${I('message-circle', 20)}</span><div><b>Tell the app what happened</b><small>Type it like a text message. You check it before it's saved. Free, works offline.</small></div></div>
-    <form class="askform" data-chatform><input name="q" placeholder="e.g. Sold 10 broilers for 55,000 to Ada" autocomplete="off" aria-label="Tell the app"><button class="btn btn-dark" aria-label="Send">${I('send', 18)}</button></form>
-    <div class="exchips">${EXAMPLES.map(x => `<button type="button" data-act="chatEx" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>
-  </section>`;
-}
-/* ============ free, built-in assistant: reads plain sentences, no AI service ============ */
-const ANIMALS = [[/\bgoats?\b/, 'Goats', 'goats'], [/\b(cat)?fish(es)?\b/, 'Catfish', 'fish'], [/\bturkeys?\b|\bpoults?\b/, 'Turkeys', 'turkeys'], [/\bbroilers?\b|\bchicks?\b|\bchickens?\b|\bbirds?\b|\bfowls?\b/, 'Broilers', 'birds']];
-const WORDNUM = {one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, fifteen: 15, twenty: 20, thirty: 30, forty: 40, fifty: 50, hundred: 100, dozen: 12, a: 1, an: 1};
-// spelling slips, short forms and pidgin, turned into the words the reader looks for
-const SAYINGS = [
-  [/\b(?:don|dey|done|have|has) (?:die|dies|died)\b/g, 'died'], [/\b(?:don|done|has|have) finish(?:ed)?\b/g, 'finished'], [/\bfinish(?= ?$)/g, 'finished'],
-  [/\b(?:don|done) pay\b/g, 'paid'], [/\b(?:yday|ystd|ystdy|yest|yesterdy|yesturday|yestaday|yesterda|yesteday)\b/g, 'yesterday'],
-  [/\b(?:tmrw|tmr|tmrow|tomoro|tomorow|tommorow|tommorrow|tomorro|2moro|2morrow)\b/g, 'tomorrow'], [/\b(?:2day|tday|todai|tody)\b/g, 'today'],
-  [/\b(?:sld|solde|selled|soled)\b/g, 'sold'], [/\b(?:bot|bougt|boght|bougth|buyed|baught)\b/g, 'bought'], [/\b(?:dyed|dide|dieded|dies)\b/g, 'died'],
-  [/\b(?:payed|piad|pd)\b/g, 'paid'], [/\b(?:chikin|chiken|chikens|chickins|chikins)\b/g, 'chickens'],
-  [/\b(?:turky|turki|tukey|turkies|turkys)\b/g, 'turkeys'], [/\b(?:brolier|broiller|boiler|broler|briler)(s?)\b/g, 'broiler$1'], [/\b(?:catfsh|cat fish|fsh)\b/g, 'catfish'],
-  [/\b(?:starta|stater)\b/g, 'starter'], [/\b(?:finsher|finisha|finnisher|finishr)\b/g, 'finisher'], [/\b(?:vacine|vaccin|vacin|vacsine)\b/g, 'vaccine'], [/\bthousand naira\b/g, 'thousand']
-];
-const VOCAB = 'broilers turkeys catfish chickens goats starter finisher yesterday tomorrow vaccine vaccinated vitamins remind reminder finished weighed average salary rented returned medicine transport charcoal sawdust thousand bought kilograms'.split(' ');
-const KEEP = new Set(['brought', 'started', 'remained', 'remainder', 'remaining', 'startup', 'renter', 'returns', 'thousands', 'medicines']);
-function lev(a, b) {
-  const d = Array.from({length: a.length + 1}, (_, i) => [i]);
-  for (let j = 1; j <= b.length; j++) d[0][j] = j;
-  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-  return d[a.length][b.length];
-}
-const knownNames = () => [...S.sales.map(x => x.buyer), ...S.staff.map(x => x.name), ...S.rentals.map(x => x.renter), ...S.tools.map(x => x.name), ...S.batches.map(x => x.name), ...S.medicines.map(x => x.name)].filter(Boolean).join(' ').toLowerCase().split(/[^a-z]+/);
-function fixWords(s) {
-  SAYINGS.forEach(([re, to]) => { s = s.replace(re, to); });
-  const names = new Set(knownNames());
-  return s.replace(/[a-z]{6,}/g, w => {
-    if (VOCAB.includes(w) || KEEP.has(w) || names.has(w)) return w;
-    const lim = w.length >= 8 ? 2 : 1; let best = '', bd = lim + 1;
-    for (const v of VOCAB) if (v[0] === w[0] && Math.abs(v.length - w.length) <= lim) { const d = lev(w, v); if (d < bd) { bd = d; best = v; } }
-    return best || w;
-  });
-}
-function moneyIn(s) {
-  // every amount in the sentence: "5,500", "5k", "N23k", "1.5m", "23000", "500 naira"
-  const out = [];
-  s.replace(/(₦|ngn|naira|n)?\s?(\d[\d,]*(?:\.\d+)?)\s*(k|thousand|m|million)?\b(\s*naira)?/g, (m, cur, n, unit, nai, idx) => {
-    let v = parseFloat(n.replace(/,/g, '')); if (isNaN(v)) return m;
-    if (unit === 'k' || unit === 'thousand') v *= 1000; if (unit === 'm' || unit === 'million') v *= 1e6;
-    out.push({v, idx, money: !!(cur || unit || nai) || v >= 1000, raw: m}); return m;
-  });
-  return out;
-}
-function countBefore(s, wordRe) {
-  const m = s.match(new RegExp('(\\d[\\d,]*|\\b(?:' + Object.keys(WORDNUM).join('|') + '))\\s+(?:[a-z-]+\\s+){0,2}?(' + wordRe + ')'));
-  if (!m) return null; const n = m[1].replace(/,/g, '');
-  return {n: WORDNUM[n] || parseFloat(n), idx: m.index, raw: m[0]};
-}
-const DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
-const dowGap = d => (new Date(today() + 'T00:00').getDay() - DAYS.indexOf(d) + 7) % 7;
-function whenOf(s) {
-  if (/\byesterday\b/.test(s)) return addDays(today(), -1);
-  let m = s.match(/\b(\d+|two|three|four|five|six)\s+days?\s+ago\b/); if (m) return addDays(today(), -(WORDNUM[m[1]] || +m[1]));
-  if (/\blast week\b/.test(s)) return addDays(today(), -7);
-  m = s.match(new RegExp('\\b(' + DAYS.join('|') + ')\\b')); if (m) return addDays(today(), -(dowGap(m[1]) || (/\blast\b/.test(s) ? 7 : 0)));
-  return today();
-}
-function dueOf(s) {
-  if (/\btomorrow\b/.test(s)) return addDays(today(), 1);
-  if (/\bnext week\b/.test(s)) return addDays(today(), 7);
-  let m = s.match(/\bin\s+(\d+|two|three|four|five|six)\s+days?\b/); if (m) return addDays(today(), WORDNUM[m[1]] || +m[1]);
-  m = s.match(new RegExp('\\b(' + DAYS.join('|') + ')\\b')); if (m) return addDays(today(), (7 - dowGap(m[1])) % 7 || 7);
-  return /\btoday\b/.test(s) ? today() : null;
-}
-function animalOf(s) { for (const [re, ent, word] of ANIMALS) if (re.test(s)) return {ent, word}; return null; }
-// a batch named in the sentence, e.g. "broilers b", "batch 2", or its full name
-function batchIn(s, ent) {
-  const bs = activeBatches(ent), full = bs.find(b => b.name && s.includes(b.name.toLowerCase())); if (full) return full;
-  const m = s.match(/\bbatch\s+([a-z0-9]+)\b/) || s.match(/\b(?:broilers?|turkeys?|goats?|fish|catfish|tank|pond|pen)\s+(?:batch\s+)?([a-z]|\d+)\b/);
-  return m ? bs.find(b => b.name.toLowerCase().split(/\s+/).slice(1).includes(m[1])) || null : null;
-}
-function pickBatch(ent, s) {
-  const named = s && batchIn(s, ent); if (named) return named;
-  const bs = activeBatches(ent).map(b => ({b, n: batchStats(b).current})).sort((x, y) => y.n - x.n);
-  return bs.length ? bs[0].b : null;
-}
-function cap(w) { return w.replace(/\b[a-z]/g, c => c.toUpperCase()); }
-const NOT_NAME = /^(i|we|me|my|you|he|she|they|it|the|a|someone|somebody|customer|buyer)$/;
-function nameAfterTo(s) {
-  const m = s.match(/\bto\s+(?:my\s+|the\s+|a\s+)?([a-z][a-z'\-]*(?:\s+[a-z][a-z'\-]*)?)/);
-  if (!m) return '';
-  const stop = /\b(for|at|and|on|yesterday|today|this|last|each|not|but|who|she|he|they|pay|paid|owes?|with|from|in|of|kg|packs?)\b.*$/;
-  const n = m[1].replace(stop, '').trim(); return NOT_NAME.test(n) ? '' : cap(n);
-}
-function knownBuyer(name) {
-  const n = name.toLowerCase(); if (!n) return '';
-  const all = [...new Set([...S.sales.map(x => x.buyer), ...S.rentals.map(x => x.renter)].map(x => (x || '').trim()).filter(Boolean))];
-  return all.find(b => b.toLowerCase() === n) || all.find(b => b.toLowerCase().startsWith(n) || n.startsWith(b.toLowerCase())) || all.find(b => lev(b.toLowerCase(), n) <= (n.length > 5 ? 2 : 1)) || name;
-}
-function feedFromText(s) {
-  const names = [...new Set([...S.bags.map(g => g.feed), ...feedChoices([])])];
-  const key = /starter/.test(s) ? 'starter' : /finisher/.test(s) ? 'finisher' : /grower/.test(s) ? 'grower' : /aller/.test(s) ? 'aller' : /new\s*hope/.test(s) ? 'new hope' : /blue\s*crown/.test(s) ? 'blue crown' : /coppens/.test(s) ? 'coppens' : '';
-  if (!key) return '';
-  const mm = (s.match(/(\d(?:\.\d)?)\s*mm/) || [])[1];
-  const hits = names.filter(n => n.toLowerCase().includes(key));
-  return (mm && hits.find(n => n.includes(mm + ' mm'))) || hits[0] || cap(key + (mm ? ' ' + mm + ' mm' : ''));
-}
-function batchesForFeed(feed) {
-  const f = feed.toLowerCase();
-  const fish = /aller|hope|crown|coppens|mm/.test(f);
-  return activeBatches().filter(b => fish ? b.ent === 'Catfish' : (b.ent === 'Broilers' || b.ent === 'Turkeys')).filter(b => {
-    if (fish) return true; const d = dayOfAge(b, today()) || 0; return /starter/.test(f) ? d <= 21 : /finisher/.test(f) ? d > 21 : true; }).map(b => b.id);
-}
-function toolIn(s, pool = S.tools) {
-  // the tool whose name fits best: the most name words found, the full name breaks ties
-  const words = n => n.toLowerCase().split(/[^a-z]+/).filter(w => w.length >= 4 && !/^(big|small|tool|tools)$/.test(w));
-  const score = t => words(t.name).filter(w => new RegExp('\\b' + w + 's?\\b').test(s)).length + (s.includes(t.name.toLowerCase()) ? 0.5 : 0);
-  const best = pool.map(t => ({t, n: score(t)})).filter(x => x.n).sort((a, b) => b.n - a.n)[0];
-  return best ? best.t : null;
-}
-function staffIn(s) {
-  const act = S.staff.filter(x => x.active !== 'No');
-  return act.find(x => x.name && s.includes(x.name.toLowerCase())) || act.find(x => (x.name || '').toLowerCase().split(/\s+/).some(w => w.length >= 3 && new RegExp('\\b' + w + '\\b').test(s))) || null;
-}
-const plainText = h => String(h).replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim();
-const listOut = (arr, n = 6) => arr.slice(0, n).join('; ') + (arr.length > n ? `; and ${arr.length - n} more` : '');
-function periodOf(s) { return /\btoday\b/.test(s) ? ['today', 'today'] : /\bweek\b/.test(s) ? ['week', 'in the last 7 days'] : /\byear\b/.test(s) ? ['year', 'this year'] : /\b(ever|all time|total|so far|altogether|since)\b/.test(s) ? ['all', 'so far'] : ['month', 'this month']; }
-const inP = (d, p) => p === 'today' ? d === today() : p === 'week' ? d && daysBetween(d, today()) >= 0 && daysBetween(d, today()) < 7 : inPeriod(d, p);
-function answerQuestion(s) {
-  const [p, pl] = periodOf(s), a = animalOf(s);
-  if (/\bowe|owing|debt|credit|not paid|unpaid|haven'?t paid|has not paid/.test(s)) {
-    const l = buyerList().filter(o => o.owe > 0), r = S.rentals.filter(x => num(x.amount) > num(x.paid));
-    const who = [...l.map(o => `${o.name} ${money(o.owe)}`), ...r.map(x => `${x.renter} ${money(num(x.amount) - num(x.paid))} (tool rent)`)];
-    return who.length ? 'These people owe you: ' + who.join(', ') + `. Total ${money(owedTotal())}.` : 'Nobody owes you anything right now.';
-  }
-  if (/\b(died|dead|deaths?|mortality|lost)\b/.test(s)) {
-    const rows = S.mortality.filter(m => inP(m.date, p) && (!a || bEnt(m.batch) === a.ent));
-    if (!rows.length) return `No deaths recorded ${pl}${a ? ' for ' + a.word : ''}.`;
-    const by = {}; rows.forEach(m => { const n = nameOf('batches', m.batch) || 'Unknown batch'; by[n] = (by[n] || 0) + num(m.count); });
-    return `${fmtN(sum(rows, 'count'))} died ${pl}: ` + Object.entries(by).map(([n, c]) => `${n} ${fmtN(c)}`).join(', ') + '.';
-  }
-  if (/\b(medicine|medication|vaccine|vaccinat|drug|dose|treatment|injection)/.test(s)) {
-    const t = today(), due = S.doses.filter(d => d.status === 'Planned' && (!a || d.ent === a.ent)).sort((x, y) => (x.date + (x.time || '')).localeCompare(y.date + (y.time || '')));
-    const late = due.filter(d => d.date < t), next = due.filter(d => d.date >= t);
-    const line = d => `${(byId('medicines', d.med) || {}).name || 'Medicine'}${d.batch ? ' for ' + nameOf('batches', d.batch) : ''} ${d.date === t ? 'today' : fmtDay(d.date)}${d.time ? ' at ' + fmtTime(d.time) : ''}`;
-    const low = S.medicines.filter(medLow).map(m => m.name);
-    if (!due.length) return 'No medicine is planned.' + (low.length ? ` Running low: ${low.join(', ')}.` : '') + ' Plan a course from Medication.';
-    return (late.length ? `Overdue: ${listOut(late.map(line), 4)}. ` : '') + (next.length ? `Next: ${listOut(next.map(line), 4)}.` : '') + (low.length ? ` Running low: ${low.join(', ')}.` : '');
-  }
-  if (/\btools?\b|\brent(ed|al|als)?\b|\bhired?\b|who has (my|the)/.test(s) || toolIn(s)) {
-    const out = S.rentals.filter(r => !r.returned);
-    if (!out.length) return 'All your tools are in. Nothing is rented out.';
-    return 'Tools out now: ' + listOut(out.map(r => `${fmtN(r.qty)} ${nameOf('tools', r.tool)} with ${r.renter}${r.due ? (r.due < today() ? ', late since ' : ', due ') + fmtDay(r.due) : ''}`)) + '.';
-  }
-  if (/\b(what|which|anything|any)\b.*\b(do|jobs?|tasks?|work|left|pending|remaining|plan)\b/.test(s) && !/\b(sell|price|money|spend|spent|feed)\b/.test(s)) {
-    const left = todayItems().filter(x => !x.done).map(x => plainText(x.title) + (x.time ? ' at ' + fmtTime(x.time) : ''));
-    const todos = S.todos.filter(x => !x.done).map(x => x.text + (x.due ? ' (' + fmtDay(x.due) + ')' : ''));
-    if (!left.length && !todos.length) return 'Nothing left for today. Well done.';
-    return (left.length ? `Still to do today: ${listOut(left, 8)}.` : 'Today\'s jobs are done.') + (todos.length ? ` Tasks: ${listOut(todos, 5)}.` : '');
-  }
-  if (/\bfeed|bags?\b/.test(s) && !/\b(sold|sell)\b/.test(s)) {
-    const spent = sum(S.bags.filter(g => inP(g.bought, p)), 'price'), by = {};
-    S.bags.filter(g => !g.finished).forEach(g => { by[g.feed] = by[g.feed] || [0, 0]; by[g.feed][g.opened ? 0 : 1]++; });
-    const now = Object.entries(by).map(([f, [u, st]]) => `${f}: ${u ? u + ' open' : 'none open'}, ${st} in store`);
-    return `You spent ${money(spent)} on feed ${pl} (${S.bags.filter(g => inP(g.bought, p)).length} bags). ` + (now.length ? now.join('; ') + '.' : 'No feed left. Time to buy.');
-  }
-  if (/\b(packs?|stock|store|frozen|left to sell)\b/.test(s)) {
-    const st = S.inventory.filter(i => num(i.qty) > 0 && (!a || i.ent === a.ent));
-    return st.length ? 'In stock: ' + listOut(st.map(i => `${fmtN(i.qty)} ${i.unit || ''} ${i.item}`.replace(/\s+/g, ' '))) + '.' : 'Nothing in stock.';
-  }
-  if (a && /\bwhen\b|\bready\b|\bharvest/.test(s)) {
-    const bs = activeBatches(a.ent); if (!bs.length) return `You have no ${a.word} right now.`;
-    return bs.map(b => { const w = plainText(sellWindow(b, batchStats(b))); return w ? `${b.name}: ${w}` : `${b.name}: no selling window is configured.`; }).join(' ');
-  }
-  if (a && /\b(sell|price|charge|worth)\b/.test(s)) {
-    const bs = activeBatches(a.ent); if (!bs.length) return `You have no ${a.word} batches right now.`;
-    return bs.map(b => { const st = batchStats(b), tot = st.purchase + st.feedCost + st.medCost + st.otherCost, kept = st.current + st.sold + num(b.processed), each = kept ? tot / kept : 0;
-      return `${b.name}: each costs you about ${money(Math.round(each))}. Sell at ${money(Math.round(each * 1.3))} or more for 30% profit.`; }).join(' ');
-  }
-  if (/\b(weigh|weight|heavy|big|size)\b/.test(s)) {
-    const bs = activeBatches(a ? a.ent : null);
-    const l = bs.map(b => { const w = S.weights.filter(x => x.batch === b.id).sort((x, y) => (y.date || '').localeCompare(x.date || ''))[0]; return w ? `${b.name} ${fmtW(w.avg)} on ${fmtDay(w.date)}` : `${b.name} not weighed yet`; });
-    return l.length ? 'Last weights: ' + l.join('; ') + '.' : 'No batches to weigh.';
-  }
-  if (/\b(old|age)\b/.test(s)) {
-    const bs = activeBatches(a ? a.ent : null).filter(b => b.start);
-    return bs.length ? bs.map(b => `${b.name}: day ${dayOfAge(b, today())}`).join(', ') + '.' : 'No start dates recorded.';
-  }
-  if (/\b(profit|made|make|money|spent|spend|income|earn|earned|sales|sold|cost|lose|loss)\b/.test(s)) {
-    const m = money3(p === 'today' || p === 'week' ? 'all' : p, a ? a.ent : undefined);
-    const L = p === 'today' || p === 'week' ? m.L.filter(x => inP(x.date, p)) : m.L, i = sum(L.filter(x => x.dir === 'in'), 'amount'), o = sum(L.filter(x => x.dir === 'out'), 'amount');
-    const what = a ? ` from ${a.word}` : '';
-    if (/\b(sold|sales|income|earn|earned|made|make)\b/.test(s) && !/profit/.test(s)) return `Money in${what} ${pl}: ${money(i)}.` + (a ? '' : ` People still owe you ${money(owedTotal())}.`);
-    if (/\b(spent|spend|cost)\b/.test(s)) return `Money out${what} ${pl}: ${money(o)}.`;
-    return `${pl.charAt(0).toUpperCase() + pl.slice(1)}${what}: ${money(i)} in, ${money(o)} out, so ${i - o >= 0 ? 'a profit of ' + money(i - o) : 'a loss of ' + money(o - i)}.`;
-  }
-  if (a) { const bs = activeBatches(a.ent); return bs.length ? bs.map(b => `${b.name}: ${fmtN(batchStats(b).current)} alive`).join(', ') + '.' : `You have no ${a.word} right now.`; }
-  if (/\b(how many|count|alive|animals)\b/.test(s)) return activeBatches().map(b => `${b.name}: ${fmtN(batchStats(b).current)}`).join(', ') + '.';
-  return 'I can answer: who owes me, how much I spent on feed, how many died this week, what medicine is next, what is left to do today, who has my tools, how many goats I have, when to sell broilers, what to sell them for, and my profit this month.';
-}
-const VERB = /\b(sold|sell|bought|buy|died|dead|paid|spent|finished|weighed|weigh|rented|hired|returned|gave|given|vaccinated|remind|owes?)\b|\?/;
-function splitSentences(text) {
-  return String(text).split(/[\n;!]+|\.(?!\d)|\balso\b/i).map(x => x.trim()).filter(Boolean).flatMap(p => {
-    const out = [];
-    p.split(/\s*,?\s+(?:and then|and|then)\s+/i).forEach(b => {
-      const prev = out.length && out[out.length - 1], lo = fixWords(b.toLowerCase());
-      if (prev && (!VERB.test(lo) || !VERB.test(fixWords(prev.toLowerCase())) || /^(paid|she|he|they|will|has|but|owes?)\b/.test(lo))) out[out.length - 1] += ' and ' + b; else out.push(b);
-    });
-    return out;
-  });
-}
-function parseEntry(text, ask) {
-  // a short answer to a question the assistant just asked ("how much?" -> "5,500")
-  if (ask) {
-    const t = fixWords(String(text).toLowerCase());
-    if (t.split(/\s+/).length <= 5 && !VERB.test(t)) text = ask.raw + (ask.need === 'price' ? ' for ' : ask.need === 'buyer' ? ' to ' : ' ') + text;
-  }
-  const actions = [], notes = []; let next = null;
-  const need = (kind, raw, msg) => { notes.push(msg); next = {need: kind, raw}; };
-  for (const raw of splitSentences(text)) {
-    let s = fixWords(raw.toLowerCase().replace(/[’']/g, "'"));
-    const date = whenOf(s); let cash = moneyIn(s);
-    const isQ = /\?$/.test(raw.trim()) || /^(how|what|who|when|which|do|does|did|is|are|any|have|show|tell me|list)\b/.test(s);
-    if (isQ) { notes.push(answerQuestion(s)); continue; }
-    // task
-    if (/\b(remind me|reminder|to ?do|need to|have to|must|don'?t forget|remember to)\b/.test(s)) {
-      const t = raw.replace(/^.*?\b(remind me to|remind me|reminder to|reminder|todo|to do|need to|have to|must|don'?t forget to|don'?t forget|remember to)\b\s*/i, '')
-        .replace(/\b(tomorrow|today|next week|in \w+ days?|on (?:mon|tues|wednes|thurs|fri|satur|sun)day|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b/i, '').replace(/\s{2,}/g, ' ').trim();
-      if (t) actions.push({type: 'task', text: cap(t.charAt(0)) + t.slice(1), due: dueOf(s)}); else need('task', raw + ' to', 'Remind you to do what?');
-      continue;
-    }
-    // a bag ran out
-    if (/\b(finished|ran out|run out|is empty|used up|exhausted|done|empty)\b/.test(s) && /\b(bag|feed|starter|grower|finisher|aller|hope|crown|coppens)\b/.test(s)) {
-      const open = unfinishedBags().filter(g => g.opened), feed = feedFromText(s) || (open.length === 1 ? open[0].feed : '');
-      if (feed) actions.push({type: 'bag_finished', feed, batchIds: [], date});
-      else need('feed', raw, open.length ? `Which feed ran out: ${[...new Set(open.map(g => g.feed))].join(' or ')}?` : 'Which feed ran out? Say for example "finisher bag finished".');
-      continue;
-    }
-    // deaths, one or more kinds: "3 broilers and 2 turkeys died"
-    if (/\b(died|dead|death|deaths|lost|killed|kill)\b/.test(s) && !/\b(sold|bought)\b/.test(s)) {
-      const cause = (s.match(/\b(heat|hot|cold|sick(?:ness)?|disease|predator|rats?|snakes?|dogs?|cats?|hawks?|drown(?:ed)?|water|crushed|piling|unknown|stress|cannibalism)\b/) || [])[1] || '';
-      const pairs = [...s.matchAll(new RegExp('(\\d[\\d,]*|\\b(?:' + Object.keys(WORDNUM).join('|') + '))\\s+(?:[a-z-]+\\s+){0,1}?(goats?|catfish|fish(?:es)?|turkeys?|poults?|broilers?|chicks?|chickens?|birds?|fowls?)\\b', 'g'))];
-      const found = pairs.map(m => ({n: WORDNUM[m[1]] || parseFloat(m[1].replace(/,/g, '')), a: animalOf(m[2])})).filter(x => x.a);
-      if (!found.length) {
-        const a = animalOf(s), named = batchIn(s), c = countBefore(s, '[a-z]+') || (s.match(/\b(\d+)\b/) ? {n: +s.match(/\b(\d+)\b/)[1]} : null);
-        const only = activeBatches().length === 1 ? activeBatches()[0] : null, ent = a ? a.ent : named ? named.ent : only ? only.ent : null;
-        if (!ent) { need('animal', raw, 'Which animals died: broilers, turkeys, fish or goats?'); continue; }
-        found.push({n: c ? c.n : 1, a: {ent, word: ent.toLowerCase()}});
-      }
-      found.forEach(f => {
-        const b = pickBatch(f.a.ent, s); if (!b) { notes.push(`You have no ${f.a.word} batch to record deaths in.`); return; }
-        actions.push({type: 'death', batchId: b.id, count: f.n, cause: cap(cause === 'hot' ? 'heat' : cause), date});
-        if (activeBatches(f.a.ent).length > 1 && !batchIn(s, f.a.ent)) notes.push(`I put the ${f.a.ent.toLowerCase()} deaths in ${b.name}. If it was another batch, say "${f.n} died in ${activeBatches(f.a.ent).find(x => x !== b).name}", or tap Skip.`);
-      });
-      continue;
-    }
-    // medicine given from the plan
-    if (/\b(gave|given|give|vaccinated|treated|dosed|administered|injected)\b/.test(s) && !cash.some(x => x.money) && !/\bgave me\b/.test(s)) {
-      const planned = S.doses.filter(d => d.status === 'Planned' && d.date <= today());
-      const named = planned.filter(d => { const m = byId('medicines', d.med); return m && m.name.toLowerCase().split(/[^a-z0-9]+/).some(w => w.length >= 4 && s.includes(w)); });
-      const a = animalOf(s), list = (named.length ? named : /\b(medicine|vaccine|drug|dose|meds|vaccinated|treated)\b/.test(s) ? planned : []).filter(d => !a || d.ent === a.ent);
-      if (list.length) { actions.push({type: 'dose_given', doseIds: list.map(d => d.id), date}); continue; }
-      if (/\b(medicine|vaccine|drug|dose|vitamin|vaccinated|treated)\b/.test(s)) { notes.push('I found no planned medicine due now that matches. Plan it in Medication first, then tell me when you give it.'); continue; }
-    }
-    // weights
-    if (/\b(weigh|weighed|weighs|weight|average|avg)\b/.test(s) && /\d\s*(kg|kilos?|g|grams?)\b/.test(s)) {
-      const a = animalOf(s), b = (a && pickBatch(a.ent, s)) || batchIn(s) || (activeBatches().length === 1 ? activeBatches()[0] : null);
-      if (!b) { need('animal', raw, 'Which batch did you weigh?'); continue; }
-      const w = s.match(/(\d+(?:\.\d+)?)\s*(kg|kilos?|kilograms?|g|grams?)\b/), grams = parseFloat(w[1]) * (/^k/.test(w[2]) ? 1000 : 1);
-      const c = countBefore(s, '(?:goats?|fish(?:es)?|catfish|turkeys?|broilers?|chicks?|chickens?|birds?)'), avg = /\b(average|avg|each|per|weighs)\b/.test(s) || !c ? grams : grams / c.n;
-      actions.push({type: 'weight', batchId: b.id, avg: Math.round(avg), sampleCount: c && avg !== grams ? c.n : '', sampleKg: c && avg !== grams ? grams / 1000 : '', date}); continue;
-    }
-    // salary
-    if (/\b(salary|salaries|wage|wages)\b/.test(s) || (/^(?:i |we )?paid\b/.test(s) && staffIn(s))) {
-      const st = staffIn(s); if (!st) { need('staff', raw, `Whose salary? Your staff: ${S.staff.filter(x => x.active !== 'No').map(x => x.name).join(', ') || 'none added yet. Add them in Staff first'}.`); continue; }
-      const amt = cash.filter(x => x.money); actions.push({type: 'salary', staffId: st.id, amount: amt.length ? amt[amt.length - 1].v : num(st.rate), date}); continue;
-    }
-    // tool returned
-    if (/\b(returned|brought back|gave back|brought (?:the|my) \w+ back|has returned)\b/.test(s)) {
-      const out = S.rentals.filter(r => !r.returned), t = toolIn(s, S.tools.filter(x => out.some(r => r.tool === x.id)));
-      const nm = (s.match(/^([a-z][a-z'\-]*)\s/) || [])[1] || '';
-      const hits = out.filter(r => (!t || r.tool === t.id) && (!nm || NOT_NAME.test(nm) || (r.renter || '').toLowerCase().startsWith(nm) || t));
-      if (hits.length) { actions.push({type: 'rental_return', rentalIds: hits.map(r => r.id), date}); continue; }
-      notes.push(out.length ? `I could not match that to a tool that is out. Out now: ${out.map(r => `${nameOf('tools', r.tool)} with ${r.renter}`).join(', ')}.` : 'No tools are rented out right now.'); continue;
-    }
-    // tool rented out
-    const tool = toolIn(s);
-    if (tool && /\b(rented|rent|hired|hire|borrowed|took|collected|gave)\b/.test(s)) {
-      const subj = (s.match(/^([a-z][a-z'\-]*(?:\s[a-z][a-z'\-]*)?)\s+(?:has\s+)?(?:rented|hired|borrowed|took|collected)\b/) || [])[1];
-      const renter = subj && !NOT_NAME.test(subj.split(' ')[0]) ? knownBuyer(cap(subj)) : knownBuyer(nameAfterTo(s));
-      if (!renter) { need('buyer', raw, `Who rented the ${tool.name}?`); continue; }
-      const q = countBefore(s, '[a-z]+'), qty = q && !/day/.test(q.raw) && q.n < 50 ? q.n : 1;
-      const dm = s.match(/(\d+|one|two|three|four|five|six|seven|ten)\s+days?\b/), days = dm ? (WORDNUM[dm[1]] || +dm[1]) : /\bweek\b/.test(s) ? 7 : 1;
-      const amts = cash.filter(x => !/^\s*(days?|weeks?|[a-z]{3,}s)\b/.test(s.slice(x.idx + x.raw.length)) && (x.money || /\b(for|at)\s*$/.test(s.slice(Math.max(0, x.idx - 5), x.idx))));
-      const amount = amts.length ? (/\b(per day|a day|daily)\b/.test(s) ? amts[amts.length - 1].v * days * qty : amts[amts.length - 1].v) : qty * num(tool.rate) * days;
-      if (!amount) { need('price', raw, `How much is the rent for the ${tool.name}?`); continue; }
-      const notPaid = /\b(not paid|will pay|pay later|owes?|unpaid|later)\b/.test(s), paid = !notPaid && /\b(paid|cash|transfer)\b/.test(s) ? amount : 0;
-      actions.push({type: 'rental', toolId: tool.id, renter, qty, days, amount, paid, date}); continue;
-    }
-    // someone paid what they owe
-    const pay = s.match(/^([a-z][a-z'\-]*(?:\s[a-z][a-z'\-]*)?)\s+(?:has\s+)?(?:paid|sent|transferred|gave me|brought)\b/) || s.match(/\b(?:received|collected|got)\s+(?:₦|n)?\s?\d[\d,.]*\s*k?\s+from\s+([a-z][a-z'\-]*)/);
-    if (pay && !NOT_NAME.test(pay[1].split(' ')[0]) && cash.length && !/\bsold\b/.test(s)) {
-      actions.push({type: 'payment', buyer: knownBuyer(cap(pay[1].replace(/\s+(?:just|also|finally)$/, ''))), amount: Math.max(...cash.map(x => x.v)), date}); continue;
-    }
-    // "Ada bought 10 broilers for 55,000" means you sold them to Ada
-    const buyerFirst = s.match(/^([a-z][a-z'\-]*(?:\s[a-z][a-z'\-]*)?)\s+(?:has\s+)?(?:bought|took|collected|ordered|picked)\s+(.*)$/);
-    if (buyerFirst && !NOT_NAME.test(buyerFirst[1].split(' ')[0]) && (animalOf(buyerFirst[2]) || /\bpacks?\b/.test(buyerFirst[2]))) { s = `sold ${buyerFirst[2]} to ${buyerFirst[1]}`; cash = moneyIn(s); }
-    // sales
-    if (/\b(sold|sell|sale)\b/.test(s)) {
-      const packs = /\bpacks?\b/.test(s), a = animalOf(s), kg = /\d\s*kg\b|\bkg\b|kilo/.test(s);
-      const kgm = kg && s.match(/(\d[\d,]*(?:\.\d+)?)\s*(?:kg|kilos?|kilograms?)\b/);
-      const cnt = kgm ? {n: parseFloat(kgm[1].replace(/,/g, '')), idx: kgm.index} : countBefore(s, packs ? 'packs?' : '[a-z]+');
-      const prices = cash.filter(x => !cnt || x.idx !== cnt.idx).filter(x => !/paid\s*$/.test(s.slice(Math.max(0, x.idx - 6), x.idx)))
-        .filter(x => x.money || /\b(for|at)\s*$/.test(s.slice(Math.max(0, x.idx - 5), x.idx)) || /^\s*(each|per|a piece|apiece)\b/.test(s.slice(x.idx + x.raw.length)));
-      if (!prices.length) { need('price', raw, `How much did you sell ${cnt ? 'them' : 'it'} for? Just type the amount, like 5,500 or 5,500 each.`); continue; }
-      const p = prices[prices.length - 1].v, each = /\b(each|per|a piece|apiece|per kg|a kg)\b/.test(s);
-      const qty = cnt ? cnt.n : 1, total = each ? p * qty : p;
-      const notPaid = /\b(not paid|hasn'?t paid|has not paid|haven'?t paid|owes?|owing|on credit|will pay|pay later|unpaid|later|credit)\b/.test(s);
-      const partial = (s.match(/\bpaid\s+(₦|n)?\s?(\d[\d,]*(?:\.\d+)?)\s*(k)?/) || null);
-      const paid = partial ? parseFloat(partial[2].replace(/,/g, '')) * (partial[3] ? 1000 : 1) : notPaid ? 0 : total;
-      const stock = packs ? S.inventory.find(i => /pack/i.test(i.item) && (!a || i.ent === a.ent)) : null;
-      const ent = a ? a.ent : (stock ? stock.ent : 'General'), b = a && !packs ? pickBatch(ent, s) : null;
-      actions.push({type: 'sale', farm: ent, batchId: b ? b.id : null, item: packs ? (stock ? stock.item : 'Packs') : a ? cap(a.word === 'birds' ? 'broilers' : a.word) : 'Other',
-        animals: !packs && !kg ? qty : null, qty, unit: packs ? 'packs' : kg ? 'kg' : 'pieces', price: round(total / qty), paid, buyer: knownBuyer(nameAfterTo(s)), date,
-        stockId: stock ? stock.id : null, stockQty: stock ? qty : null});
-      if (stock && qty > num(stock.qty)) notes.push(`You only have ${fmtN(stock.qty)} ${stock.item} in stock, so check the number.`);
-      continue;
-    }
-    // feed bags bought
-    if (/\b(bought|buy|got|purchased|paid for)\b/.test(s) && /\bbags?\b/.test(s) && (feedFromText(s) || /\bfeed\b/.test(s))) {
-      const feed = feedFromText(s); if (!feed) { need('feed', raw, 'Which feed was it: starter, finisher, or the fish feed name?'); continue; }
-      const cnt = countBefore(s, 'bags?'), bags = cnt ? cnt.n : 1;
-      const prices = cash.filter(x => !cnt || x.idx !== cnt.idx).filter(x => x.money);
-      if (!prices.length) { const last = S.bags.filter(g => g.feed === feed).sort((x, y) => (y.bought || '').localeCompare(x.bought || ''))[0]; need('price', raw, `How much was each bag of ${feed}?${last ? ` Last time it was ${money(last.price)}.` : ''}`); continue; }
-      const p = prices[prices.length - 1].v, each = /\b(each|per bag|a bag|per)\b/.test(s) || (bags > 1 && p < 40000) || bags === 1;
-      actions.push({type: 'feed_bought', feed, bags, pricePerBag: round(each ? p : p / bags), batchIds: batchesForFeed(feed), date}); continue;
-    }
-    // other spending
-    if (/\b(bought|buy|got|purchased|paid for|paid|spent|spend|cost|fixed|repaired|used)\b/.test(s)) {
-      if (!cash.some(x => x.money)) { need('price', raw, 'How much did it cost?'); continue; }
-      const amtList = cash.filter(x => x.money), cnt = countBefore(s, '[a-z]+');
-      let amount = amtList[amtList.length - 1].v; if (/\beach\b/.test(s) && cnt) amount *= cnt.n;
-      const cat = /vaccin|drug|medic|vitamin|antibiotic|dewormer|coccid|glucose|multivit/.test(s) ? 'Medication & vaccines' : /feed/.test(s) ? 'Feed' : /cement|sand|block|wood|zinc|roof|tarpaulin|labour|labor|build|construct|plumb|pipe|tank|net|nails?\b|mesh/.test(s) ? 'Setup & construction'
-        : /transport|fuel|petrol|diesel|kerosene|okada|keke|bus|delivery|logistics/.test(s) ? 'Fuel & transport' : /light|nepa|electric|water bill|generator|borehole/.test(s) ? 'Water & power' : /repair|fix/.test(s) ? 'Repairs & maintenance' : /feeder|drinker|bucket|pail|scale|sieve|board|thermometer|tool|bulb|lamp|basin/.test(s) ? 'Farm equipment' : /rent|land|lease/.test(s) ? 'Land & rent' : 'Other';
-      const a = animalOf(s);
-      const ent = /\btool ?plug\b|\bhammer|ladder|wheelbarrow|shovel|chair|hose/.test(s) ? 'Tool Plug' : a ? a.ent : /sawdust|wood shavings|charcoal|brood|poultry/.test(s) ? 'Broilers' : 'General';
-      const desc0 = raw.replace(/^.*?\b(bought|buy|got|purchased|paid for|paid|spent|spend|used)\b\s*/i, '').replace(/\s*\b(for|at|of|on|cost|costing)\b\s*(₦|n)?\s?\d[\d,.]*\s*k?\b.*$/i, '').replace(/^(₦|n)?\s?\d[\d,.]*\s*k?\s*(naira\s*)?(on|for)\s*/i, '').trim();
-      const desc = (desc0.replace(/\s+(₦|n)?\s?\d[\d,.]*\s*(k|naira)?\b.*$/i, '') || desc0).replace(/\s*(₦|n)?\s?\d[\d,.]*\s*k?\s*(naira)?\s*(each|per\s+\w+)?\s*$/i, '').replace(/\s*\b(yesterday|today)\b\s*/i, ' ').trim();
-      const named = batchIn(s), birds = named ? [named.id] : /sawdust|charcoal|vitamin|vaccin|brood|drinker|feeder|glucose/.test(s) ? activeBatches().filter(b => b.ent === 'Broilers' || b.ent === 'Turkeys').map(b => b.id) : a ? activeBatches(a.ent).map(b => b.id) : [];
-      actions.push({type: 'expense', farm: ent === 'General' && birds.length && !a ? (named ? named.ent : 'Broilers') : ent, category: cat, description: cap(desc.charAt(0)) + desc.slice(1) || cat, amount, batchIds: birds, date}); continue;
-    }
-    notes.push(`I didn't understand "${raw}". Try: "sold 10 broilers for 55,000 to Ada", "bought 2 bags of finisher at 23k", "3 broilers died", "Mommy paid 20k", or ask "what's left to do today?".`);
-  }
-  const reply = [actions.length ? (actions.length === 1 ? 'Here is what I understood. Tap Save if it is right:' : `I found ${actions.length} things. Tap Save on each one that is right:`) : '', ...notes].filter(Boolean).join('\n\n');
-  return {reply: reply || 'Tell me what happened, for example "sold 10 broilers for 55,000 to Ada".', actions, ask: next};
-}
-function describeAction(a) {
-  const m = x => money(num(x));
-  switch (a.type) {
-    case 'sale': return {icon: 'shopping-bag', title: `Sale: ${a.animals ? fmtN(a.animals) + ' ' : fmtN(a.qty) + ' ' + (a.unit || '') + ' '}${esc(a.item || '')}${a.buyer ? ' to ' + esc(a.buyer) : ''}`, sub: `${esc(a.farm)} · ${m(num(a.qty) * num(a.price))}${num(a.paid) >= num(a.qty) * num(a.price) ? ' · paid' : num(a.paid) ? ' · ' + m(a.paid) + ' paid' : ' · not paid yet'} · ${fmtDay(a.date)}`};
-    case 'expense': return {icon: 'credit-card', title: `Expense: ${esc(a.description || a.category)}`, sub: `${esc(a.farm)} · ${esc(a.category)} · ${m(a.amount)}${(a.batchIds || []).length ? ' · for ' + a.batchIds.map(id => esc(nameOf('batches', id))).join(', ') : ''} · ${fmtDay(a.date)}`};
-    case 'feed_bought': return {icon: 'shopping-cart', title: `Bought ${fmtN(a.bags)} bag${num(a.bags) === 1 ? '' : 's'} of ${esc(a.feed)}`, sub: `${m(a.pricePerBag)} each · ${m(num(a.bags) * num(a.pricePerBag))}${(a.batchIds || []).length ? ' · for ' + a.batchIds.map(id => esc(nameOf('batches', id))).join(', ') : ''}`};
-    case 'bag_finished': return {icon: 'package', title: `A bag of ${esc(a.feed)} finished`, sub: fmtDay(a.date)};
-    case 'death': return {icon: 'minus-circle', title: `${fmtN(a.count)} died in ${esc(nameOf('batches', a.batchId) || '?')}`, sub: `${esc(a.cause || 'Cause not given')} · ${fmtDay(a.date)}`};
-    case 'payment': return {icon: 'dollar-sign', title: `${esc(a.buyer)} paid ${m(a.amount)}`, sub: 'Taken off what they owe'};
-    case 'task': return {icon: 'check-square', title: `Task: ${esc(a.text)}`, sub: a.due ? 'By ' + fmtDay(a.due) : ''};
-    case 'weight': return {icon: 'trending-up', title: `${esc(nameOf('batches', a.batchId) || '?')} weigh ${fmtW(a.avg)} each`, sub: `${num(a.sampleCount) ? fmtN(a.sampleCount) + ' weighed, ' + a.sampleKg + ' kg in all · ' : ''}${fmtDay(a.date)}`};
-    case 'dose_given': { const ds = (a.doseIds || []).map(id => byId('doses', id)).filter(Boolean);
-      return {icon: 'check-circle', title: `Given: ${esc([...new Set(ds.map(d => (byId('medicines', d.med) || {}).name || 'Medicine'))].join(', '))}`, sub: `${ds.length} planned dose${ds.length === 1 ? '' : 's'} marked as given${ds.some(d => d.batch) ? ' · ' + esc([...new Set(ds.map(d => nameOf('batches', d.batch)).filter(Boolean))].join(', ')) : ''}`}; }
-    case 'salary': return {icon: 'user', title: `Salary: ${esc(nameOf('staff', a.staffId))} ${m(a.amount)}`, sub: `For ${new Date(a.date + 'T00:00').toLocaleDateString(undefined, {month: 'long'})} · ${fmtDay(a.date)}`};
-    case 'rental': return {icon: 'tool', title: `Rented ${fmtN(a.qty)} ${esc(nameOf('tools', a.toolId))} to ${esc(a.renter)}`, sub: `${fmtN(a.days)} day${num(a.days) === 1 ? '' : 's'} · ${m(a.amount)}${num(a.paid) >= num(a.amount) ? ' · paid' : ' · not paid yet'} · back ${fmtDay(addDays(a.date, num(a.days)))}`};
-    case 'rental_return': { const rs = (a.rentalIds || []).map(id => byId('rentals', id)).filter(Boolean);
-      return {icon: 'corner-down-left', title: `Returned: ${esc(rs.map(r => nameOf('tools', r.tool) + ' from ' + r.renter).join(', '))}`, sub: fmtDay(a.date)}; }
-  }
-  return {icon: 'info', title: 'Something I could not read', sub: ''};
-}
-function checkAction(a) {
-  const okDate = d => /^\d{4}-\d{2}-\d{2}$/.test(d || '') ? d : today();
-  a.date = okDate(a.date);
-  if (a.farm && !ENTS.includes(a.farm)) a.farm = 'General';
-  if (a.batchId && !byId('batches', a.batchId)) a.batchId = null;
-  a.batchIds = (a.batchIds || []).filter(id => byId('batches', id));
-  if (a.type === 'sale') return num(a.qty) > 0 && num(a.price) >= 0 && a.item;
-  if (a.type === 'expense') { if (!EXP_CATS.includes(a.category)) a.category = 'Other'; return num(a.amount) > 0; }
-  if (a.type === 'feed_bought') return a.feed && num(a.bags) > 0 && num(a.pricePerBag) > 0;
-  if (a.type === 'bag_finished') return !!a.feed;
-  if (a.type === 'death') return a.batchId && num(a.count) > 0;
-  if (a.type === 'payment') return a.buyer && num(a.amount) > 0;
-  if (a.type === 'task') return !!a.text;
-  if (a.type === 'weight') return a.batchId && num(a.avg) > 0;
-  if (a.type === 'dose_given') return (a.doseIds || []).some(id => byId('doses', id));
-  if (a.type === 'salary') return byId('staff', a.staffId) && num(a.amount) > 0;
-  if (a.type === 'rental') return byId('tools', a.toolId) && a.renter && num(a.qty) > 0;
-  if (a.type === 'rental_return') return (a.rentalIds || []).some(id => byId('rentals', id));
-  return false;
-}
-function applyAction(a) {
-  switch (a.type) {
-    case 'sale': {
-      const total = round(num(a.qty) * num(a.price));
-      add('sales', {date: a.date, ent: a.farm || bEnt(a.batchId) || 'General', batch: a.batchId || '', item: a.item, heads: num(a.animals) || '', qty: num(a.qty), unit: a.unit || 'pieces', price: num(a.price), total, paid: Math.min(total, num(a.paid)), buyer: (a.buyer || '').trim(), phone: '', notes: 'Added by chat'});
-      const st = a.stockId && byId('inventory', a.stockId); if (st && num(a.stockQty)) st.qty = Math.max(0, num(st.qty) - num(a.stockQty));
-      return 'Sale saved';
-    }
-    case 'expense': add('expenses', {date: a.date, ent: a.farm || 'General', cat: a.category, desc: a.description || a.category, qty: '', unitPrice: '', amount: num(a.amount), batch: '', batches: a.batchIds, shares: aliveShares(a.batchIds), shop: '', notes: 'Added by chat'}); return 'Expense saved';
-    case 'feed_bought': {
-      const open = S.bags.some(g => g.feed === a.feed && g.opened && !g.finished);
-      for (let i = 0; i < num(a.bags); i++) add('bags', {feed: a.feed, price: num(a.pricePerBag), size: 25, bought: a.date, opened: !open && i === 0 ? a.date : '', finished: '', batches: [...a.batchIds], ent: bEnt(a.batchIds[0]) || 'Broilers', shop: '', notes: 'Added by chat'});
-      return 'Feed bags saved';
-    }
-    case 'bag_finished': {
-      const f = a.feed.toLowerCase();
-      const g = unfinishedBags().find(x => x.feed.toLowerCase() === f) || unfinishedBags().find(x => x.feed.toLowerCase().includes(f) || f.includes(x.feed.toLowerCase()));
-      if (!g) throw new Error(`No open bag of ${a.feed} found. Record the feed you bought first.`);
-      finishBag(g, a.date, a.batchIds.length ? a.batchIds : (g.batches || []));
-      return 'Bag marked as finished';
-    }
-    case 'death': add('mortality', {date: a.date, batch: a.batchId, count: num(a.count), cause: a.cause || '', action: '', notes: 'Added by chat'}); return 'Deaths recorded';
-    case 'payment': {
-      let left = num(a.amount); const name = a.buyer.trim().toLowerCase();
-      const owing = S.sales.filter(s => (s.buyer || '').trim().toLowerCase() === name && num(s.total) - num(s.paid) > 0).sort((x, y) => (x.date || '').localeCompare(y.date || ''));
-      if (!owing.length) throw new Error(`${a.buyer} does not owe anything in the app.`);
-      owing.forEach(s => { if (left <= 0) return; const due = num(s.total) - num(s.paid), pay = Math.min(due, left); s.paid = round(num(s.paid) + pay); left -= pay; });
-      return left > 0 ? `Payment saved. ${money(left)} more than they owed` : 'Payment saved';
-    }
-    case 'task': add('todos', {text: a.text, ent: 'General', due: a.due || '', notes: '', done: false}); return 'Task added';
-    case 'weight': add('weights', {date: a.date, batch: a.batchId, sampleCount: a.sampleCount || '', sampleKg: a.sampleKg || '', avg: num(a.avg), notes: 'Added by chat'}); return 'Weight saved';
-    case 'dose_given': a.doseIds.forEach(id => giveDose(id, true)); return 'Marked as given';
-    case 'salary': { const st = byId('staff', a.staffId);
-      add('payroll', {date: a.date, staff: st.id, period: a.date.slice(0, 7), payType: st.payType || 'Monthly', rate: num(st.rate), days: '', base: num(a.amount), bonus: '', deduct: '', net: num(a.amount), method: 'Cash', notes: 'Added by chat'}); return 'Salary saved'; }
-    case 'rental': { const t = byId('tools', a.toolId);
-      add('rentals', {renter: a.renter, phone: '', tool: t.id, qty: num(a.qty), dateOut: a.date, due: addDays(a.date, num(a.days)), returned: '', days: num(a.days), rate: num(t.rate), amount: num(a.amount), paid: num(a.paid), deposit: '', notes: 'Added by chat'});
-      return toolStats(t).avail < 0 ? `Saved, but you only own ${fmtN(t.qty)}` : 'Rental saved'; }
-    case 'rental_return': a.rentalIds.forEach(id => { const r = byId('rentals', id); if (r && !r.returned) r.returned = a.date; }); return 'Marked as returned';
-  }
-}
-function farmContext() {
-  const t = today();
-  const batches = S.batches.filter(b => b.status !== 'Closed').map(b => { const s = batchStats(b); return {id: b.id, name: b.name, farm: b.ent, alive: s.current, ageDays: b.start ? daysBetween(b.start, t) + num(b.ageDays) : null}; });
-  const bags = {}; S.bags.filter(g => !g.finished).forEach(g => { const k = g.feed; bags[k] = bags[k] || {inUse: 0, inStore: 0, lastPrice: g.price}; g.opened ? bags[k].inUse++ : bags[k].inStore++; });
-  const owing = buyerList().filter(o => o.owe > 0).map(o => ({buyer: o.name, owes: o.owe}));
-  const stock = S.inventory.filter(i => num(i.price) && num(i.qty)).map(i => ({id: i.id, item: i.item, qty: i.qty, unit: i.unit, price: i.price}));
-  const m = money3('month'), all = money3('all');
-  const feedSpent = sum(S.bags, 'price');
-  return {today: t, currency: S.settings.currency, batches, feedBagsNotFinished: bags, feedNames: [...new Set(S.bags.map(g => g.feed))], buyersWhoOwe: owing, productsForSale: stock,
-    thisMonth: {in: m.i, out: m.o}, allTime: {in: all.i, out: all.o}, feedBagsBoughtTotal: feedSpent, feedBagsCount: S.bags.length,
-    batchCosts: S.batches.filter(b => b.status !== 'Closed').map(b => { const s = batchStats(b); const tot = s.purchase + s.feedCost + s.medCost + s.otherCost; const kept = s.current + s.sold + num(b.processed); return {name: b.name, totalCost: Math.round(tot), costEach: kept ? Math.round(tot / kept) : null, sales: s.income}; })};
-}
-function chatPrompt(text) {
-  const recentTurns = CHAT.slice(-6).map(x => (x.role === 'me' ? 'Farmer: ' : 'You: ') + x.text).join('\n');
-  return `You are the record-keeping helper inside "Zim's Agro", a small farm app in Nigeria (money in Naira, N). The farmer tells you in plain words what happened. Turn it into records for the app, or answer their question from the farm data below.
-
-Reply with ONLY one JSON object: {"reply": string, "actions": array}
-- "reply": short, friendly, plain English, 1 to 3 sentences. Say what you understood. If something needed is missing (for example a price), say so and ask; never invent prices, counts or names the farmer did not give.
-- "actions": the records to add. Each must be one of these shapes:
-  {"type":"sale","farm":F,"batchId":ID or null,"item":string,"animals":number or null,"qty":number,"unit":"pieces"|"kg"|"packs"|"crates"|"lot","price":number,"paid":number,"buyer":string,"date":D,"stockId":ID or null,"stockQty":number or null}
-  {"type":"expense","farm":F,"category":C,"description":string,"amount":number,"batchIds":[ID],"date":D}
-  {"type":"feed_bought","feed":string,"bags":number,"pricePerBag":number,"batchIds":[ID],"date":D}
-  {"type":"bag_finished","feed":string,"batchIds":[ID],"date":D}
-  {"type":"death","batchId":ID,"count":number,"cause":string,"date":D}
-  {"type":"payment","buyer":string,"amount":number,"date":D}
-  {"type":"task","text":string,"due":D or null}
-Rules: F is one of ${ENTS.join(', ')}. C is one of ${EXP_CATS.join(', ')}. D is a date YYYY-MM-DD (today is ${today()}, yesterday is ${addDays(today(), -1)}). "k" means thousand (11k = 11000). price is the price of ONE unit, so qty x price = total. "animals" is how many live animals left the batch (null for packs or products). For a sale, paid = what they paid now (0 if they will pay later; the full total if they paid). Use batch ids and feed names from the data. Buying feed bags is feed_bought, not an expense. Selling frozen packs from productsForSale: set stockId and stockQty. If you are not sure which batch, choose the most likely and say so in reply. For questions, answer in "reply" using the data and return "actions": [].
-
-FARM DATA:
-${JSON.stringify(farmContext())}
-${recentTurns ? '\nEARLIER IN THIS CHAT:\n' + recentTurns + '\n' : ''}
-Farmer: ${text}`;
-}
-async function sendChat(text) {
-  text = String(text || '').trim(); if (!text || chatBusy) return;
-  if (!SAMPLE) {
-    CHAT.push({role: 'me', text});
-    let res; try { res = parseEntry(text, chatAsk); } catch (e) { res = {reply: 'Sorry, something went wrong reading that. Try saying it another way.', actions: []}; }
-    chatAsk = res.ask || null;
-    const acts = (res.actions || []).filter(checkAction).map(a => ({...a, status: 'pending'}));
-    CHAT.push({role: 'ai', text: res.reply, actions: acts}); saveChat();
-    if (ROUTE !== 'chat') go('chat'); else render();
-    setTimeout(() => window.scrollTo(0, document.body.scrollHeight), 50);
-    return;
-  }
-  CHAT.push({role: 'me', text}); saveChat();
-  chatBusy = new AbortController(); if (ROUTE !== 'chat') go('chat'); else render();
-  try {
-    const res = await SAMPLE.json(chatPrompt(text), {modelTier: 'quick', cache: false, signal: chatBusy.signal});
-    const acts = (Array.isArray(res && res.actions) ? res.actions : []).filter(a => a && typeof a === 'object').filter(checkAction).map(a => ({...a, status: 'pending'}));
-    CHAT.push({role: 'ai', text: String((res && res.reply) || (acts.length ? 'Here is what I understood:' : 'Sorry, I did not get that. Try saying it another way.')), actions: acts});
-  } catch (e) {
-    if (e && (e.code === 'not_granted' || e.code === 'sampling_disabled' || e.code === 'not_declared' || e.code === 'capability_disabled' || e.code === 'capability_removed')) { SAMPLE_OFF = true; CHAT.push({role: 'ai', text: 'The chat is switched off for this app. You can still record everything with the buttons.', actions: []}); }
-    else if (e && e.code === 'cancelled') CHAT.push({role: 'ai', text: 'Stopped.', actions: []});
-    else if (e && e.code === 'rate_limited') CHAT.push({role: 'ai', text: 'Too many messages right now. Please try again in a little while.', actions: []});
-    else CHAT.push({role: 'ai', text: 'Something went wrong. Please try again.', actions: []});
-  }
-  chatBusy = null; saveChat(); render();
-  setTimeout(() => window.scrollTo(0, document.body.scrollHeight), 50);
-}
-function viewChat() {
-  const msgs = CHAT.map((x, i) => x.role === 'me' ? `<div class="msg me">${esc(x.text)}</div>` :
-    `<div class="msg ai">${esc(x.text)}</div>${(x.actions || []).length ? `<div class="acts-list">${x.actions.map((a, j) => { const d = describeAction(a);
-      return `<div class="act-card ${a.status}"><span class="ri-ico ${a.status === 'saved' ? 'good' : 'gold'}">${I(a.status === 'saved' ? 'check' : d.icon, 18)}</span><div class="ri-main"><b>${d.title}</b><small>${d.sub}${a.error ? ` · <span class="neg">${esc(a.error)}</span>` : ''}</small></div>
-        ${a.status === 'pending' ? `<div class="row"><button class="btn btn-sm btn-ghost" data-act="chatSkip" data-i="${i}" data-j="${j}">Skip</button><button class="btn btn-sm btn-dark" data-act="chatSave" data-i="${i}" data-j="${j}">${I('check', 15)}Save</button></div>` : a.status === 'saved' ? pill('Saved', 'good') : pill('Skipped')}</div>`; }).join('')}
-      ${x.actions.filter(a => a.status === 'pending').length > 1 ? `<div><button class="btn btn-primary" data-act="chatSaveAll" data-i="${i}">${I('check', 16)}Save all</button></div>` : ''}</div>` : ''}`).join('');
-  return `<div class="row" style="margin-bottom:14px"><a class="back" href="#/home" style="margin:0">${I('arrow-left', 16)}Home</a><span class="grow"></span>${CHAT.length ? `<button class="btn btn-ghost btn-sm" data-act="chatClear">Clear chat</button>` : ''}</div>
-    <div class="chat">
-      ${!CHAT.length ? `<div class="askcard"><div class="ask-head"><span class="ico">${I('message-circle', 20)}</span><div><b>Tell the app what happened</b><small>Sales, feed, deaths, money paid, tasks. Or ask a question.</small></div></div><div class="exchips" style="flex-wrap:wrap">${EXAMPLES.map(x => `<button type="button" data-act="chatEx" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>` : ''}
-      ${msgs}
-      ${chatBusy ? `<div class="msg ai thinking">Thinking…</div><div><button class="btn btn-ghost btn-sm" data-act="chatStop">Stop</button></div>` : ''}
-    </div>
-    <div class="chatbar"><form class="askform" data-chatform><input name="q" placeholder="Type what happened…" autocomplete="off" aria-label="Message"><button class="btn btn-dark" aria-label="Send" ${chatBusy ? 'disabled' : ''}>${I('send', 18)}</button></form></div>`;
-}
-document.addEventListener('submit', e => {
-  const f = e.target.closest('[data-chatform]'); if (!f) return;
-  e.preventDefault(); const v = f.q.value; f.q.value = ''; sendChat(v);
-});
-
 const RECORD_GROUPS = {
   Livestock: {batches:'Batches', mortality:'Losses', weights:'Weights', units:'Housing', checkins:'Check-ins', routines:'Routines'},
   Money: {sales:'Sales & gifts', expenses:'Expenses', plans:'Forecast & budget', staff:'Staff', payroll:'Payroll'},
   Supplies: {bags:'Feed purchases', feedlog:'Feed use', inventory:'Stock & shopping', medicines:'Medicines', doses:'Medication log', shops:'Suppliers'},
-  Operations: {todos:'Tasks', tools:'Tools', rentals:'Rentals', guides:'Guides', mistakes:'Farm notes'}
+  Operations: {todos:'Tasks', mistakes:'Farm notes'}
 };
 const RECORD_LABELS = Object.assign({}, ...Object.values(RECORD_GROUPS));
-const RECORD_COLUMNS = {
-  batches:[cD('start','Arrived'), cE, cT('name','Batch',1), cN('qty','Stocked',1), cM('unitCost','Cost each'), cT('status','Status')],
-  bags:[cD('bought','Bought'), cE, cT('feed','Feed',1), cN('size','Bag kg'), cM('price','Paid',1), cD('finished','Finished'), cT('notes','Notes',1)],
-  todos:[cT('text','Task',1), cE, cD('due','Due'), {l:'Status', f:r => r.done ? 'Done' : 'Open'}, cT('notes','Notes',1)],
-  sales:[cD('date','Date'), cE, {l:'Type',f:r => r.kind === 'Gift' ? 'Gift' : 'Sale'}, cT('buyer','Person',1), cR('batch','Batch','batches'), cN('heads','Animals',1), cM('total','Total',1), cM('paid','Paid',1)],
-  inventory:[cT('item','Item',1), cE, cT('status','Status'), cN('qty','On hand'), cM('price','Price / estimate'), cT('notes','Notes',1)]
-};
-
+const MAIN_RECORDS = [
+  ['sales','shopping-bag'], ['bags','package'], ['expenses','credit-card'],
+  ['batches','layers'], ['mortality','activity'], ['inventory','shopping-cart']
+];
+function recordRow(col,r) {
+  const date = fmtDay(r[dateKey(col)]);
+  const batch = byId('batches',r.batch);
+  const notes = [date,r.ent || batch?.ent].filter(Boolean);
+  const title = r.name || r.label || r.item || r.text || r.desc || r.feed || r.feedType ||
+    r.task || r.title || nameOf('staff',r.staff) || nameOf('medicines',r.med) || batch?.name || RECORD_LABELS[col];
+  const values = {
+    sales: () => r.kind === 'Gift' ? 'Gift' : money(r.total),
+    expenses: () => money(r.amount),
+    bags: () => r.price === '' ? '' : money(r.price),
+    batches: () => fmtN(r.qty) + ' stocked',
+    mortality: () => fmtN(r.count) + ' lost',
+    inventory: () => esc(r.status),
+    todos: () => r.done ? 'Done' : 'Open',
+    weights: () => fmtW(r.avg)
+  };
+  const headline = col === 'sales' && r.buyer ? `${r.buyer} · ${r.item || r.ent}` : title;
+  if (col === 'sales' && num(r.total) > num(r.paid)) notes.push(money(num(r.total) - num(r.paid)) + ' owed');
+  if (col === 'mortality' && batch) notes.push(batch.name);
+  return `<div class="record-line">
+    ${col === 'todos' ? `<input class="tick" type="checkbox" data-todo="${esc(r.id)}" aria-label="Task complete" ${r.done ? 'checked' : ''}>` : ''}
+    <button class="record-edit" ${editAttrs(col,esc(r.id))}>
+      <span><b>${esc(headline)}</b><small>${esc(notes.join(' · '))}</small></span>
+      <span class="record-value">${values[col]?.() || ''}</span>${I('edit-2',15)}</button></div>`;
+}
 function viewRecords(col) {
   if (!Object.hasOwn(RECORD_LABELS, col)) {
-    return `<div class="stack"><header class="page-head"><h1>Records</h1>${more('more/settings', 'Import tracker')}</header>
-      <div class="records-index">${Object.entries(RECORD_GROUPS).map(([group, items]) =>
-      `<section>${sec(group)}<div class="list">${Object.entries(items).map(([key, label]) =>
-        `<a class="ri" href="#/records/${key}"><span class="ri-main"><b>${label}</b></span><span class="mute">${S[key].length}</span>${I('chevron-right', 16)}</a>`).join('')}</div></section>`).join('')}</div></div>`;
+    const main = new Set(MAIN_RECORDS.map(([key]) => key));
+    return `<div class="stack">
+      <header class="page-head"><h1>Records</h1></header>
+      <div class="record-shortcuts">${MAIN_RECORDS.map(([key,icon]) =>
+        `<a href="#/records/${key}">${I(icon,20)}<b>${RECORD_LABELS[key]}</b>${I('chevron-right',16)}</a>`).join('')}</div>
+      <details class="box"><summary>Other records</summary><div class="records-index">
+      ${Object.entries(RECORD_GROUPS).map(([group,items]) =>
+        `<section>${sec(group)}<div class="list">${Object.entries(items).filter(([key]) => !main.has(key)).map(([key,label]) =>
+          `<a class="ri" href="#/records/${key}"><span class="ri-main"><b>${label}</b></span>${I('chevron-right',16)}</a>`).join('')}</div></section>`).join('')}
+      </div></details></div>`;
   }
-  const schema = SCHEMA[col];
-  const group = Object.values(RECORD_GROUPS).find(g => Object.hasOwn(g, col));
-  const cols = RECORD_COLUMNS[col] || schema.cols || schema.fields.slice(0, 5).map(f =>
-    ({l:f.l, f:r => f.t === 'date' ? fmtDate(r[f.k]) : esc(displayVal(f, r))}));
-  const options = {cols, preset: col === 'sales' ? {unit:'pieces'} : undefined};
-  if (col === 'todos') options.acts = r => `<input class="tick" type="checkbox" data-todo="${esc(r.id)}" aria-label="Task complete" ${r.done ? 'checked' : ''}>`;
+  const preset = col === 'sales' ? {unit:'pieces'} : undefined;
   return `<div class="stack">${back('#/records','Records')}
-    <header class="page-head"><h1>${RECORD_LABELS[col]}</h1>${col === 'plans' ? more('more/forecast','Forecast totals') : ''}</header>
-    <nav class="record-tabs" aria-label="Record types">${Object.entries(group).map(([key,label]) =>
-      `<a href="#/records/${key}" ${key === col ? 'aria-current="page"' : ''}>${label}</a>`).join('')}</nav>
-    ${listBlock(col,options)}</div>`;
+    <header class="page-head"><h1>${RECORD_LABELS[col]}</h1>${addBtn(col,preset,'Add record')}</header>
+    ${listBlock(col,{preset,compact:true})}
+    <div class="row">${col === 'plans' ? more('more/forecast','Forecast totals') : ''}<button class="btn btn-ghost btn-sm" data-act="csv" data-col="${col}">${I('download',15)} Export CSV</button></div></div>`;
 }
 
 function viewForecast() {
@@ -3222,10 +2555,15 @@ function viewForecast() {
 const FARM_IMPORT_COLS = ['batches','bags','mortality','expenses','sales','inventory','plans','units','todos'];
 function trackerRows(payload) {
   if (payload?.format !== 'zims-agro-tracker-v1' || !payload.records) throw new Error('Invalid tracker file');
-  const rows = [];
   for (const col of FARM_IMPORT_COLS) {
     const records = payload.records[col] || [];
     if (!Array.isArray(records) || records.some(r => !r || !/^(tracker-|goat-setup-)[a-z0-9-]+$/.test(r.id))) throw new Error('Invalid tracker records');
+  }
+  const recordsToImport = Object.fromEntries(FARM_IMPORT_COLS.map(col => [col,payload.records[col] || []]));
+  mergeImportedCatfish(recordsToImport);
+  const rows = [];
+  for (const col of FARM_IMPORT_COLS) {
+    const records = recordsToImport[col];
     const ids = new Set(S[col].map(r => r.id));
     for (const record of records) {
       if (ids.has(record.id)) continue;
@@ -3258,7 +2596,7 @@ $('#farmImportFile').addEventListener('change', e => {
 
 /* ============ router ============ */
 let ROUTE = location.hash.replace(/^#\/?/, '') || 'home';
-const NAV = [['home','Overview','home'], ['farms','Farms','layers'], ['records','Records','list'], ['money','Money','dollar-sign'], ['more','More','grid']];
+const NAV = [['home','Home','home'], ['records','Records','list'], ['money','Money','dollar-sign'], ['more','More','grid']];
 function go(to) {
   ROUTE = String(to).replace(/^#\/?/, '') || 'home';
   const hash = '#/' + ROUTE;
@@ -3273,13 +2611,13 @@ function render() {
   const [v, p] = (ROUTE || 'home').split('/');
   const keepY = render._last === ROUTE ? window.scrollY : 0;
   render._last = ROUTE;
-  const html = v === 'records' ? viewRecords(p) : v === 'farms' ? viewFarms() : v === 'farm' ? viewFarm(p) : v === 'batch' ? viewBatch(p) : v === 'money' ? viewMoney() : v === 'more' ? viewMore(p) : v === 'guide' ? viewGuide(p) : v === 'buyer' ? viewBuyer(decodeURIComponent(p || '')) : v === 'costs' ? viewCosts() : v === 'chat' ? viewChat() : viewHome();
+  const html = v === 'records' ? viewRecords(p) : v === 'farms' ? viewFarms() : v === 'farm' ? viewFarm(p) : v === 'batch' ? viewBatch(p) : v === 'money' ? viewMoney() : v === 'more' ? viewMore(p) : v === 'buyer' ? viewBuyer(decodeURIComponent(p || '')) : v === 'costs' ? viewCosts() : viewHome();
   $('#view').innerHTML = html;
-  const tab = v === 'chat' ? 'home' : ['farm', 'batch', 'farms'].includes(v) ? 'farms' : ['guide', 'buyer'].includes(v) ? 'more' : (NAV.some(n => n[0] === v) ? v : 'home');
+  const tab = ['farm', 'batch', 'farms'].includes(v) ? 'home' : v === 'buyer' ? 'more' : (NAV.some(n => n[0] === v) ? v : 'home');
   $('#topnav').innerHTML = NAV.map(([k, l, ic]) => `<a href="#/${k}" class="${k === tab ? 'on' : ''}">${I(ic, 17)}${l}</a>`).join('');
   const nb = NAV.map(([k, l, ic]) => `<a href="#/${k}" class="${k === tab ? 'on' : ''}">${I(ic, 20)}<span>${l}</span></a>`);
   $('#bottomnav').innerHTML = nb.join('');
-  const titles = {home: 'Overview', records: 'Records', farms: 'Farms', farm: (farmOf(p) || {ent: 'Tool Plug'}).ent, batch: (byId('batches', p) || {}).name || 'Batch', money: 'Money', more: 'More', guide: 'Guide', buyer: 'Buyer', costs: 'Costs', chat: 'Ask'};
+  const titles = {home: 'Overview', records: 'Records', farms: 'Farms', farm: (farmOf(p) || {ent: 'Farms'}).ent, batch: (byId('batches', p) || {}).name || 'Batch', money: 'Money', more: 'More', buyer: 'Buyer', costs: 'Costs'};
   document.title = (titles[v] || 'Home') + ' · ' + S.settings.farmName;
   $('#brandName').textContent = S.settings.farmName;
   window.scrollTo(0, keepY);
@@ -3305,7 +2643,8 @@ const ACTIONS = {
     S.settings.goatSetup = true;
     save(); render(); toast('Goat setup saved');
   },
-  record: () => go('records'),
+  record: () => openQ('pick'),
+  formDelete: () => { if (F && !F.isNew) delRec(F.col,F.rec.id); },
   mergeFarm: () => $('#farmImportFile').click(),
   csv: d => {
     const schema = SCHEMA[d.col];
@@ -3326,21 +2665,12 @@ const ACTIONS = {
   qfull: () => { const [col, preset] = QT[Q.type].full(Q.v); $('#sheet').close(); openForm(col, null, preset); },
   give: d => giveDose(d.id),
   applyChart: d => applyChart(d.id),
-  qreturn: d => {
-    const r = byId('rentals', d.id); if (!r) return;
-    r.returned = today(); r.days = Math.max(1, daysBetween(r.dateOut, r.returned));
-    if (num(r.rate)) r.amount = round(num(r.qty) * num(r.rate) * num(r.days));
-    save(); render();
-    const owe = num(r.amount) - num(r.paid);
-    toast(owe > 0 ? `Returned. ${money(owe)} still to collect` : 'Returned. All paid', owe > 0 ? 'alert-circle' : 'check');
-  },
   closeBatch: async d => { const b = byId('batches', d.id); if (!(await ask(`Close "${b.name}"? Do this when the batch is all sold. You can still see it under closed batches.`, {ok: 'Close batch'}))) return; b.status = 'Closed'; b.closed = today(); save(); go('batch/' + b.id); toast('Batch closed. Here is its report'); },
   mf: d => { UI.moneyEnt = d.v; UI.moneyMore = false; render(); },
   moneyMore: () => { UI.moneyMore = true; render(); },
   salesEnt: d => { UI.salesEnt = d.v; render(); },
   salesOwing: d => { UI.salesOwing = !!d.v; render(); },
   paidSale: d => { const r = byId('sales', d.id); r.paid = r.total; save(); render(); toast('Marked as paid'); },
-  paidRent: d => { const r = byId('rentals', d.id); r.paid = r.amount; save(); render(); toast('Marked as paid'); },
   bought: d => {
     const col = d.col || 'inventory', i = byId(col, d.id), label = i.item || i.name;
     ask(`How many ${i.unit || ''} of "${label}" do you have now?`, {input: String(i.qty ?? ''), ok: 'Save'}).then(q => {
@@ -3354,19 +2684,6 @@ const ACTIONS = {
   invMinus: d => { const i = byId('inventory', d.id); i.qty = Math.max(0, num(i.qty) - 1); save(); render(); if (invStatus(i) !== 'ok') toast(`${i.item} is on the shopping list`, 'shopping-cart'); },
   clearDone: async () => { if (!(await ask('Remove all finished tasks?', {ok: 'Remove'}))) return; S.todos = S.todos.filter(t => !t.done); save(); render(); },
   signOut: async () => { try { await firebase.auth().signOut(); } catch (e) {} try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); },
-  chatEx: d => sendChat(d.v),
-  chatStop: () => { if (chatBusy) chatBusy.abort(); },
-  chatClear: () => { CHAT = []; saveChat(); render(); },
-  chatSave: d => {
-    const a = CHAT[+d.i].actions[+d.j]; if (!a || a.status !== 'pending') return;
-    try { const msg = applyAction(a); a.status = 'saved'; delete a.error; save(); toast(msg); } catch (e) { a.error = e.message; }
-    saveChat(); render();
-  },
-  chatSaveAll: d => {
-    let n = 0; CHAT[+d.i].actions.forEach(a => { if (a.status !== 'pending') return; try { applyAction(a); a.status = 'saved'; n++; } catch (e) { a.error = e.message; } });
-    save(); saveChat(); render(); toast(`${n} saved`);
-  },
-  chatSkip: d => { const a = CHAT[+d.i].actions[+d.j]; if (a) a.status = 'skipped'; saveChat(); render(); },
   margin: d => { UI.margin = +d.v; render(); },
   ackStage: d => { const b = byId('batches', d.id); if (!b) return; b.stageAck = d.k; save(); render(); toast('Noted'); },
   useRoutine: d => {
@@ -3452,7 +2769,7 @@ $('#importFile').addEventListener('change', e => {
     try { d = JSON.parse(fr.result); if (!d || !d.settings || !Array.isArray(d.batches)) throw new Error('bad'); }
     catch (err) { ask('That file is not a Zim\'s Agro backup. Choose the .json file you downloaded from Settings.', {cancel: 'Close', ok: 'OK'}); return; }
     if (!(await ask('Replace everything in the app with this backup?', {ok: 'Replace'}))) return;
-    const b = blank(false); S = {...b, ...d, settings: {...b.settings, ...d.settings}};
+    const b = blank(); S = {...b, ...d, settings: {...b.settings, ...d.settings}};
     COLS.forEach(c => { if (!Array.isArray(S[c])) S[c] = []; S[c].forEach(r => { if (!r.id) r.id = uid(); }); });
     migrate(S);
     save(); render(); toast('Backup restored');
@@ -3466,79 +2783,15 @@ function seedTools() {
   return ['Monday hammer (sledgehammer)', 'Hammer', 'Chisel', 'Shovel', 'Wheelbarrow', 'Ladder', 'Head pan'].map((name, i) =>
     ({id: 'tool-' + (i + 1), created: i + 1, name, cat: TOOL_CATS[[0, 1, 2, 3, 6, 7, 8][i]], qty: 1, unitCost: '', rate: '', bought: '', shop: '', notes: ''}));
 }
-function seedGuides() {
-  const g = (ent, topic, title, steps, notes) => ({id: uid() + Math.random().toString(36).slice(2, 4), created: Date.now(), ent, topic, title, steps: steps.join('\n'), notes});
-  const tip = 'Starter notes. Change them to match your farm, your feed supplier and your vet.';
-  return [
-    g('Broilers', 'Preparation', 'Preparing for day-old chicks (brooding room)', [
-      'One to two weeks before arrival: remove old litter, wash floor, walls, feeders and drinkers with soap, then disinfect.',
-      'Let the room dry and stay empty for a few days after disinfecting.',
-      'Spread clean, dry wood shavings about 5–8 cm deep. Cover with paper for the first 2–3 days so chicks can find feed.',
-      'Set up a brooder guard (a ring of zinc or carton) to keep chicks close to the heat and away from draughts.',
-      'Prepare heat (charcoal pot, gas brooder, kerosene heater or bulbs) and warm the room 12–24 hours before chicks arrive. Aim for about 32–35°C at chick level in week 1.',
-      'Make sure there is good air flow but no cold draught. Keep charcoal and gas heaters safe from fire and smoke.',
-      'Have enough clean drinkers and feeders ready for the number of chicks.',
-      'Buy chick starter feed and anti-stress vitamins or glucose before the chicks arrive.',
-      'Ask your hatchery or vet for a vaccination schedule (e.g. Newcastle/Lasota, Gumboro) and buy vaccines in advance; keep them cold.',
-      'On arrival: count chicks, remove weak or dead ones, dip a few beaks in water so they learn to drink. Give water first, feed after 1–2 hours.',
-      'Watch them: crowding under the heat means too cold; spread far away and panting means too hot; evenly spread is just right.',
-      'Record the batch, count and cost in this app on day one, then record deaths every day.'
-    ], tip),
-    g('Broilers', 'Feeding', 'Broiler care, week by week', [
-      'Week 1: keep it warm (about 32–35°C), give starter feed and clean water at all times. Check water several times a day.',
-      'Lower the heat a little each week (about 2–3°C) as feathers grow, and widen the brooder guard.',
-      'Feed broiler starter for the first 3–4 weeks, then broiler finisher until sale (usually around 6–8 weeks).',
-      'Keep litter dry. Remove wet, caked litter around drinkers quickly.',
-      'A strong ammonia smell means poor ventilation or wet litter. Fix it fast.',
-      'Weigh 10 birds every week and record the average weight here to track growth.',
-      'Follow your vaccination schedule exactly. Plan each dose under Health so it shows on the dashboard.',
-      'Limit visitors. Keep a footbath with disinfectant at the door.',
-      'Respect medicine withdrawal periods on the label before selling. The app warns you if you record a sale too early.'
-    ], tip),
-    g('Turkeys', 'Preparation', 'Turkey poults: what is different', [
-      'Prepare the brooding room the same way as for chicks, but poults need warmth for longer and chill easily. Keep them dry and warm.',
-      'Use a high-protein turkey or game starter if you can get it (ask your feed dealer); turkeys need more protein than chickens when young.',
-      'Poults are slow to find food and water. Put shiny marbles or coloured objects in the drinkers and feeders and tap the feed with your finger.',
-      'Use shallow drinkers (or put stones in them) so poults do not drown.',
-      'Avoid wet litter and cold nights. These are the main killers of young poults.',
-      'Where possible keep turkeys away from chicken litter and droppings (risk of blackhead disease).',
-      'Ask your vet for a turkey vaccination and deworming plan, and add it under Health.'
-    ], tip),
-    g('Catfish', 'Feeding', 'Caring for juvenile catfish', [
-      'On arrival, float the bag or container in the tank for 15–30 minutes so the water temperature matches, then slowly mix in tank water before releasing.',
-      'Do not feed on the day they arrive; start lightly the next day.',
-      'Use good quality pellet feed made for juveniles (high protein; check the bag). Pellet size must fit their mouth: small (about 1.5–2 mm) for juveniles, then 3 mm, 4 mm, 6 mm as they grow.',
-      'Feed 2–3 times a day at the same times. Give what they finish in a few minutes; stop when they stop eating.',
-      'Leftover feed spoils water. If water smells bad or fish are not eating, reduce feed and change water.',
-      'Change part of the water regularly (e.g. every 2–4 days in concrete or plastic tanks, more often as they grow). Avoid changing all the water at once.',
-      'Sort (grade) by size every 2–4 weeks to stop big “shooters” eating small ones.',
-      'Do not feed for 24 hours before sorting, moving or selling.',
-      'Keep tanks covered with net to stop fish jumping out and birds catching them.',
-      'Trouble signs: gasping at the surface, not eating, sores or red spots, white patches, swollen belly. Change water, reduce feed and ask an experienced farmer or vet.',
-      'Weigh a sample every 2 weeks and record it here.'
-    ], tip),
-    g('Catfish', 'Housing & water', 'Preparing a fish tank before stocking', [
-      'New concrete tank: fill, soak and drain several times over 1–2 weeks to wash out the cement. Many farmers also soak with plantain or banana stems. Test with a few fish first.',
-      'Check for leaks; make sure the outlet pipe and mesh screen are in place so fish do not escape when draining.',
-      'Wash the tank and remove dirt before filling.',
-      'Use clean water (borehole, well). Let fresh borehole water stand for some hours before adding fish if you can.',
-      'Start with shallower water for small fish and raise the level as they grow.',
-      'Do not overstock. Ask your hatchery what number suits your tank size.',
-      'Cover the tank with net.',
-      'Add the tank under Tanks & Pens with its label, feed and feeding times.'
-    ], tip)
-  ];
-}
-
 /* ============ start ============ */
 $('#mClose').innerHTML = I('x', 18);
 $('#brandLogo').src = BRAND_LOGO;
-$('#recBtn').innerHTML = I('list', 17) + 'Records';
-let S = load(true);
+$('#recBtn').innerHTML = I('plus', 17) + 'Add record';
+let S = load();
+cacheLocal();
 render();
 setSync('', 'Saved on this device only');
 startOnline();
-startSample();
 </script>
 </body>
 </html>

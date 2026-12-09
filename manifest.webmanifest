@@ -1,7 +1,7 @@
 {
   "name": "Zim's Agro",
   "short_name": "Zim's Agro",
-  "description": "Farm records for catfish, broilers, turkeys, goats and Tool Plug",
+  "description": "Farm records for catfish, broilers, turkeys and goats",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
