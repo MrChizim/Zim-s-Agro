@@ -1538,30 +1538,38 @@ function viewPoultry() {
 }
 function openFeedHome() {
   const bags = S.bags.filter(b => b.opened && b.opened <= today() && !b.finished).sort((a,b) => a.opened.localeCompare(b.opened));
-  return `<section>${sec('Open feed', more('records/bags','Feed history'))}
-    ${bags.length ? `<div class="list open-feed">${bags.map(b => `<div class="open-feed-row">
+  if (!bags.length) return '';
+  return `<section class="home-feed">${sec('Open feed', more('records/bags','History'))}
+    <div class="list open-feed">${bags.map(b => `<div class="open-feed-row">
+      <span class="home-feed-icon">${I('package',18)}</span>
       <button class="reminder-title" ${editAttrs('bags',b.id)}><b>${esc(b.feed)}</b><small>${b.size ? fmtN(b.size) + ' kg · ' : ''}${esc(b.ent || 'General')} · Opened ${fmtDay(b.opened)}</small></button>
-      <button class="btn btn-ghost btn-sm" data-act="finishFromHome" data-id="${esc(b.id)}">${I('check',15)} Finished</button></div>`).join('')}</div>` :
-      '<p class="open-feed-empty">No feed bags open.</p>'}</section>`;
+      <button class="btn btn-ghost btn-sm" data-act="finishFromHome" data-id="${esc(b.id)}">${I('check',15)} Finished</button></div>`).join('')}</div></section>`;
 }
 
 function viewHome() {
+  const date = new Date().toLocaleDateString('en-NG', {timeZone:FARM_TIMEZONE, weekday:'long', day:'numeric', month:'long'});
+  const primary = QUICK_LOGS.filter(([col]) => col === 'bags' || col === 'mortality');
+  const animals = `<section class="home-animals">${sec('Livestock', more('poultry','Poultry care'))}<div class="farm-overview">${FARMS.map(farmTile).join('')}</div></section>`;
+  const work = openFeedHome() + homeTasks();
   return `<div class="stack dashboard">
-    <header class="page-head mobile-home"><h1>Farm log</h1><button class="btn btn-primary" data-act="record">${I('plus',17)} Add</button></header>
-    ${gasLampReminder()}
-    <div class="log-actions" aria-label="Quick record">${quickLogs()}</div>
-    ${openFeedHome()}
-    <section>${sec('Animals', more('poultry','Poultry care'))}<div class="farm-overview">${FARMS.map(farmTile).join('')}</div></section>
-    <div class="home-secondary">
-      <section>${sec('To do', more('records/todos', 'All tasks'))}${homeTasks()}</section>
-
+    <header class="farm-banner">
+      <div class="farm-banner-copy"><time datetime="${today()}">${date}</time><h1>Farm overview</h1></div>
+      <img class="farm-banner-mark" src="${BRAND_LOGO}" alt="">
+      <button class="btn btn-primary" data-act="record">${I('plus',18)} Add record</button>
+    </header>
+    <div class="home-actions" aria-label="Quick record">${primary.map(([col,label,icon,preset]) =>
+      addBtn(col,preset,label,'log-action',icon)).join('')}</div>
+    <div class="home-grid ${work ? '' : 'home-grid-full'}">
+      ${animals}${work ? `<div class="home-work">${work}</div>` : ''}
     </div>
   </div>`;
 }
 function homeTasks() {
-  const tasks = S.todos.filter(t => !t.done && t.ent !== 'Snails' && t.id !== GAS_LAMP.id).slice(0, 3);
-  return tasks.length ? `<div class="list">${tasks.map(t => ri({icon:'check-square', title:esc(t.text), sub:esc(t.notes || ''), attrs:editAttrs('todos', t.id)})).join('')}</div>` :
-    empty('No open tasks.', 'check-square', addBtn('todos', {}, 'Add task', 'btn btn-ghost btn-sm'));
+  const reminder = gasLampReminder();
+  const tasks = S.todos.filter(t => !t.done && t.ent !== 'Snails' && t.id !== GAS_LAMP.id).slice(0, 2);
+  if (!reminder && !tasks.length) return '';
+  return `<section class="home-tasks">${sec('Reminders', more('records/todos','All tasks'))}
+    ${reminder}${tasks.length ? `<div class="list home-task-list">${tasks.map(t => ri({icon:'check-square', title:esc(t.text), sub:esc(t.due ? fmtDay(t.due) : t.notes || ''), attrs:editAttrs('todos', t.id)})).join('')}</div>` : ''}</section>`;
 }
 /* ============ farms ============ */
 function viewFarms() {
@@ -2588,15 +2596,21 @@ function recordRow(col,r) {
 function viewRecords(col) {
   if (!Object.hasOwn(RECORD_LABELS, col)) {
     const main = new Set(MAIN_RECORDS.map(([key]) => key));
+    const groups = Object.entries(RECORD_GROUPS).map(([group,items]) =>
+      [group,Object.entries(items).filter(([key]) => !main.has(key) && S[key].length)]).filter(([,items]) => items.length);
+    const emptyTypes = Object.entries(RECORD_LABELS).filter(([key]) => !S[key].length);
+    const shortcuts = MAIN_RECORDS.filter(([key]) => S[key].length);
     return `<div class="stack">
       <header class="page-head"><h1>Records</h1></header>
-      <div class="record-shortcuts">${MAIN_RECORDS.map(([key,icon]) =>
-        `<a href="#/records/${key}">${I(icon,20)}<b>${RECORD_LABELS[key]}</b>${I('chevron-right',16)}</a>`).join('')}</div>
-      <details class="box"><summary>Other records</summary><div class="records-index">
-      ${Object.entries(RECORD_GROUPS).map(([group,items]) =>
-        `<section>${sec(group)}<div class="list">${Object.entries(items).filter(([key]) => !main.has(key)).map(([key,label]) =>
+      ${shortcuts.length ? `<div class="record-shortcuts">${shortcuts.map(([key,icon]) =>
+        `<a href="#/records/${key}">${I(icon,20)}<b>${RECORD_LABELS[key]}</b>${I('chevron-right',16)}</a>`).join('')}</div>` : ''}
+      ${groups.length ? `<details class="box"><summary>Other saved records</summary><div class="records-index">
+        ${groups.map(([group,items]) => `<section>${sec(group)}<div class="list">${items.map(([key,label]) =>
           `<a class="ri" href="#/records/${key}"><span class="ri-main"><b>${label}</b></span>${I('chevron-right',16)}</a>`).join('')}</div></section>`).join('')}
-      </div></details></div>`;
+      </div></details>` : ''}
+      ${emptyTypes.length ? `<details class="box"><summary>Start another log</summary><div class="record-actions">${emptyTypes.map(([key,label]) =>
+        addBtn(key,key === 'sales' ? {unit:'pieces'} : {},label,'btn btn-ghost btn-sm','')).join('')}</div></details>` : ''}
+    </div>`;
   }
   const preset = col === 'sales' ? {unit:'pieces'} : undefined;
   return `<div class="stack">${back('#/records','Records')}
@@ -2693,11 +2707,12 @@ function render() {
   render._last = ROUTE;
   const html = v === 'poultry' ? viewPoultry() : v === 'records' ? viewRecords(p) : v === 'farms' ? viewFarms() : v === 'farm' ? viewFarm(p) : v === 'batch' ? viewBatch(p) : v === 'money' ? viewMoney() : v === 'more' ? viewMore(p) : v === 'buyer' ? viewBuyer(decodeURIComponent(p || '')) : v === 'costs' ? viewCosts() : viewHome();
   $('#view').innerHTML = html;
+  $('#recBtn').hidden = v === 'home';
   const tab = ['farm', 'batch', 'farms'].includes(v) ? 'home' : v === 'buyer' ? 'more' : (NAV.some(n => n[0] === v) ? v : 'home');
   $('#topnav').innerHTML = NAV.map(([k, l, ic]) => `<a href="#/${k}" class="${k === tab ? 'on' : ''}">${I(ic, 17)}${l}</a>`).join('');
   const nb = NAV.map(([k, l, ic]) => `<a href="#/${k}" class="${k === tab ? 'on' : ''}">${I(ic, 20)}<span>${l}</span></a>`);
   $('#bottomnav').innerHTML = nb.join('');
-  const titles = {home: 'Farm log', poultry:'Poultry', records: 'Records', farms: 'Farms', farm: (farmOf(p) || {ent: 'Farms'}).ent, batch: (byId('batches', p) || {}).name || 'Batch', money: 'Money', more: 'More', buyer: 'Buyer', costs: 'Costs'};
+  const titles = {home: 'Farm overview', poultry:'Poultry', records: 'Records', farms: 'Farms', farm: (farmOf(p) || {ent: 'Farms'}).ent, batch: (byId('batches', p) || {}).name || 'Batch', money: 'Money', more: 'More', buyer: 'Buyer', costs: 'Costs'};
   document.title = (titles[v] || 'Home') + ' · ' + S.settings.farmName;
   $('#brandName').textContent = S.settings.farmName;
   window.scrollTo(0, keepY);
