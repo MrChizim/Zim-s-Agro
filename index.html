@@ -398,8 +398,11 @@ const I = (n, s = 18) => ICONS[n] ? `<svg class="i" width="${s}" height="${s}" v
 const KEY = 'zimsAgro.v1';
 const BRAND_LOGO = new URL('zim-logo.png', location.href).href;
 const LIVE_ENTS = ['Catfish','Broilers','Turkeys','Goats'];
-const ENTS = [...LIVE_ENTS, 'General'];
-const DOT = {Catfish:'--d-fish', Broilers:'--d-broil', Turkeys:'--d-turk', Goats:'--d-goat', Snails:'--d-snail', General:'--d-gen'};
+const POULTRY = 'Shared poultry';
+const isBird = ent => ent === 'Broilers' || ent === 'Turkeys';
+const ENTS = [...LIVE_ENTS, POULTRY, 'General'];
+const PURCHASE_FARMS = [POULTRY, 'Catfish', 'Goats', 'General'];
+const DOT = {[POULTRY]:'--d-broil', Catfish:'--d-fish', Broilers:'--d-broil', Turkeys:'--d-turk', Goats:'--d-goat', Snails:'--d-snail', General:'--d-gen'};
 const COLS = ['bags','routines','checkins','units','batches','mortality','weights','feedlog','medicines','doses','expenses','sales','staff','payroll','tools','rentals','inventory','todos','guides','mistakes','shops','plans'];
 const $ = (s, el = document) => el.querySelector(s);
 const num = v => { const n = parseFloat(v); return isNaN(n) ? 0 : n; };
@@ -407,9 +410,12 @@ const round = n => Math.round(num(n) * 100) / 100;
 const sum = (arr, k) => arr.reduce((a, r) => a + (typeof k === 'function' ? num(k(r)) : num(r[k])), 0);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+const FARM_TIMEZONE = 'Africa/Lagos';
+const farmDate = new Intl.DateTimeFormat('en-CA', {timeZone:FARM_TIMEZONE, year:'numeric', month:'2-digit', day:'2-digit'});
+const farmTime = new Intl.DateTimeFormat('en-GB', {timeZone:FARM_TIMEZONE, hour:'2-digit', minute:'2-digit', hourCycle:'h23'});
+const today = () => farmDate.format(new Date());
 const addDays = (d, n) => { const x = new Date(d + 'T12:00'); x.setDate(x.getDate() + n); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
-const nowHM = () => { const d = new Date(); return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); };
+const nowHM = () => farmTime.format(new Date());
 const daysBetween = (a, b) => Math.round((new Date(b + 'T00:00') - new Date(a + 'T00:00')) / 864e5);
 const fmtDate = d => d ? new Date(d + 'T00:00').toLocaleDateString(undefined, {day:'numeric', month:'short', year:'numeric'}) : '';
 const fmtDay = d => d ? new Date(d + 'T00:00').toLocaleDateString(undefined, {weekday:'short', day:'numeric', month:'short'}) : '';
@@ -465,13 +471,34 @@ function mergeImportedCatfish(records) {
   return true;
 }
 /* Poultry used to be one farm; it is now Broilers and Turkeys */
+const GAS_LAMP = {id:'buy-brooding-gas-lamp', ent:POULTRY, text:'Buy a gas lamp for brooding heat', due:'2026-12-10', time:'09:00', done:false};
+function sharedPurchases(D) {
+  let changed = false;
+  for (const col of ['bags','expenses','inventory']) {
+    for (const r of D[col] || []) {
+      const linked = (Array.isArray(r.batches) ? r.batches : r.batch ? [r.batch] : []).map(id => (D.batches || []).find(b => b.id === id)?.ent);
+      const importedPoultry = /^tracker-(?:birds?-feed-|expense-6[2-6]$)/.test(r.id);
+      const shared = r.ent === POULTRY || r.ent === 'Poultry' || isBird(r.ent) ||
+        ((!r.ent || r.ent === 'General') && (importedPoultry || (linked.length && linked.every(isBird))));
+      if (shared && r.ent !== POULTRY) { r.ent = POULTRY; changed = true; }
+    }
+  }
+  return changed;
+}
+function seedFarmReminder(D) {
+  if (D.settings.gasLampReminder) return false;
+  if (!D.todos.some(t => t.id === GAS_LAMP.id || /gas lamp.*brood/i.test(t.text || ''))) D.todos.push({...GAS_LAMP});
+  D.settings.gasLampReminder = true;
+  return true;
+}
 function migrate(D) {
+  const purchasesChanged = sharedPurchases(D);
   let changed = false;
   COLS.forEach(c => (D[c] = Array.isArray(D[c]) ? D[c] : []).forEach(r => {
     if (r.ent === 'Tool Rental') { r.ent = 'Tool Plug'; changed = true; }
     if (r.ent === 'Poultry') { r.ent = /turk|poult/i.test([r.type, r.title, r.name, r.item, r.desc].join(' ')) ? 'Turkeys' : 'Broilers'; changed = true; }
   }));
-  return mergeImportedCatfish(D) || changed;
+  return mergeImportedCatfish(D) || purchasesChanged || changed;
 }
 /* one-time fix: two snail sales were entered twice (Mom = Mommy, Friend = Erikah); keep the farmer's own entries */
 function removeDuplicateSales() {
@@ -614,7 +641,7 @@ async function startOnline() {
     first.add(key);
     if (first.size === need) {
       ONLINE_READY = true; setSync('ok', 'Saved online'); cacheLocal();
-      if (migrate(S) | removeDuplicateSales()) { save(); softRender(); } else if (syncAgain) queueSync();
+      if (migrate(S) | removeDuplicateSales() | seedFarmReminder(S)) { save(); softRender(); } else if (syncAgain) queueSync();
     }
   };
   const fail = e => { if (e && e.code !== 'unavailable') setSync('err', 'Offline. Showing saved copy'); };
@@ -692,7 +719,7 @@ const MED_KINDS = ['Vaccine','Antibiotic','Vitamin / anti-stress','Dewormer','An
 const MED_METHODS = ['Drinking water','Mixed in feed','Injection','Eye / nose drop','Spray','Bath / dip (fish)','Other'];
 const shopList = () => S.shops.map(s => s.name);
 const batchOpts = r => [{v:'', l:'None'}, ...S.batches
-  .filter(b => !r.ent || b.ent === r.ent || b.id === r.batch)
+  .filter(b => !r.ent || b.ent === r.ent || (r.ent === POULTRY && isBird(b.ent)) || b.id === r.batch)
   .map(b => ({v: b.id, l: b.name + (b.status === 'Closed' ? ' (closed)' : '')}))];
 const batchReq = r => S.batches.filter(b => (b.status !== 'Closed' && LIVE_ENTS.includes(b.ent)) || b.id === r.batch).map(b => ({v: b.id, l: b.name}));
 const unitOpts = r => [{v:'', l:'None'}, ...S.units.filter(u => !r.ent || u.ent === r.ent || u.id === r.unit).map(u => ({v: u.id, l: u.label}))];
@@ -731,7 +758,7 @@ const SCHEMA = {
       {k:'qty', l:'Number bought / stocked', t:'number', req:1},
       {k:'unitCost', l:'Cost per animal', t:'number'},
       {k:'totalCost', l:'Total paid', t:'number', help:'The full amount paid for this batch'},
-      {k:'ageDays', l:'Age at arrival (days)', t:'number', def: 0},
+      {k:'ageDays', l:'Age on arrival (days)', t:'number', help:'Day-old birds are counted as 1 day old.'},
       {k:'startWeight', l:'Avg weight at arrival (grams)', t:'number', help:'Optional. Helps estimate FCR'},
       {k:'unit', l:'Tank / pen', t:'select', o: unitOpts, ref:'units'},
       {k:'supplier', l:'Bought from (hatchery / shop)', list: shopList},
@@ -752,16 +779,24 @@ const SCHEMA = {
     one: 'feed bag',
     fields: [
       {k:'feed', l:'Feed', req:1, full:1, list: () => feedChoices([])},
-      {k:'ent', l:'Farm', t:'select', o: ENTS, def:'General'},
+      {k:'ent', l:'Used for', t:'select', o: PURCHASE_FARMS, def:POULTRY},
       {k:'price', l:'Price paid for the bag', t:'number', req:1},
-      {k:'size', l:'Bag size (kg)', t:'number', def: 25},
+      {k:'size', l:'Bag size (kg)', t:'number', def:15},
+      {k:'openNow', l:'Bag status', t:'select', o:['Open now','Keep unopened'], def:'Open now', hide:r => !!r.id},
       {k:'bought', l:'Date bought', t:'date', def: today, req:1},
-      {k:'opened', l:'Date opened (started using)', t:'date'},
-      {k:'finished', l:'Date finished', t:'date', help:'Leave empty while the bag is still in use or in the store'},
+      {k:'opened', l:'Date opened', t:'date', hide:r => !r.id},
+      {k:'finished', l:'Date finished', t:'date', hide:r => !r.id},
       {k:'batches', l:'Who ate it', t:'multi', o: () => S.batches.filter(b => LIVE_ENTS.includes(b.ent)).map(b => ({v: b.id, l: b.name})), full:1},
       {k:'shop', l:'Bought from', list: shopList},
       {k:'notes', l:'Notes', t:'textarea'}
-    ]
+    ],
+    validate(r, form) {
+      if (num(r.price) < 0 || num(r.size) < 0) return 'Check the price and bag size.';
+      if (form.isNew && r.openNow === 'Open now') r.opened = r.bought > today() ? r.bought : today();
+      delete r.openNow;
+      if (r.finished && r.opened && r.finished < r.opened) return 'Finish date must be on or after opening.';
+      return '';
+    }
   },
   routines: {
     one: 'routine job',
@@ -789,12 +824,19 @@ const SCHEMA = {
     one: 'death record',
     fields: [
       {k:'date', l:'Date', t:'date', def: today, req:1},
-      {k:'batch', l:'Batch', t:'select', o: batchReq, req:1, ref:'batches'},
+      {k:'ent', l:'Animal', t:'select', o:LIVE_ENTS, def:'Broilers', req:1, rerender:1},
+      {k:'batch', l:'Batch (optional)', t:'select', o:r => [{v:'',l:'Batch unknown'}, ...batchReq(r).filter(o => byId('batches',o.v)?.ent === r.ent)], ref:'batches'},
       {k:'count', l:'How many died?', t:'number', req:1},
       {k:'cause', l:'Suspected cause', ph:'e.g. cold, heat, sickness, water, cannibalism'},
       {k:'action', l:'What you did about it', full:1},
       {k:'notes', l:'Notes', t:'textarea'}
     ],
+    onChange(r,k) {
+      const batch = byId('batches',r.batch);
+      if (k === 'batch' && batch) r.ent = batch.ent;
+      if (k === 'ent' && batch && batch.ent !== r.ent) r.batch = '';
+    },
+    validate:r => Number.isInteger(num(r.count)) && num(r.count) > 0 ? '' : 'Enter a whole number greater than zero.',
     cols: [cD('date','Date'), cR('batch','Batch','batches'), cN('count','Dead',true), cT('cause','Cause',1), cT('action','Action taken',1)]
   },
   weights: {
@@ -883,7 +925,7 @@ const SCHEMA = {
     one: 'expense',
     fields: [
       {k:'date', l:'Date', t:'date', def: today, req:1},
-      {k:'ent', l:'For which farm', t:'select', o: ENTS, def:'General', req:1, rerender:1},
+      {k:'ent', l:'Used for', t:'select', o: PURCHASE_FARMS, def:POULTRY, req:1, rerender:1},
       {k:'cat', l:'Category', t:'select', o: EXP_CATS, def:'Setup & construction'},
       {k:'desc', l:'What was it?', req:1, ph:'e.g. 10 bags of cement, 2mm feed, labour'},
       {k:'qty', l:'Quantity (optional)', t:'number'},
@@ -992,7 +1034,7 @@ const SCHEMA = {
     fields: [
       {k:'item', l:'Item', req:1, ph:'e.g. Broiler starter feed, Wood shavings, Disinfectant'},
       {k:'cat', l:'Category', t:'select', o: INV_CATS},
-      {k:'ent', l:'For which farm', t:'select', o: ENTS, def:'General'},
+      {k:'ent', l:'Used for', t:'select', o: PURCHASE_FARMS, def:POULTRY},
       {k:'qty', l:'How many you have now', t:'number'},
       {k:'unit', l:'Unit', ph:'bags, bottles, kg, pieces'},
       {k:'kgPer', l:'Kg in one unit (feed only)', t:'number', help:'e.g. 25 for a 25 kg bag. Used to count feed down as you use it.'},
@@ -1010,7 +1052,8 @@ const SCHEMA = {
     fields: [
       {k:'text', l:'What needs doing', req:1, full:1},
       {k:'ent', l:'Farm', t:'select', o: ENTS, def:'General'},
-      {k:'due', l:'Do by', t:'date'},
+      {k:'due', l:'Due date', t:'date'},
+      {k:'time', l:'Reminder time', t:'time'},
       {k:'notes', l:'Notes', t:'textarea'}
     ]
   },
@@ -1059,7 +1102,7 @@ function batchStats(b) {
   const income = sum(sales, 'total');
   const avg = ws.length ? num(ws[ws.length - 1].avg) : num(b.startWeight);
   const feed = sum(S.feedlog.filter(f => f.batch === id), 'kg');
-  const age = (b.start ? Math.max(0, daysBetween(b.start, today())) : 0) + num(b.ageDays);
+  const age = b.start ? Math.max(0, isBird(b.ent) ? dayOfAge(b, today()) : daysBetween(b.start, today())) : 0;
   const gain = (current + sold) * avg / 1000 - qty * num(b.startWeight) / 1000;
   return {
     dead, sold, current, purchase, expense, income, avg, feed, age,
@@ -1190,16 +1233,18 @@ function resolveOpts(f) {
 }
 function openForm(col, id, preset) {
   const sc = SCHEMA[col];
-  if (['mortality','weights','feedlog'].includes(col) && !S.batches.length) { toast('Add a livestock batch first', 'info'); go('farms'); return; }
+  if (['weights','feedlog'].includes(col) && !S.batches.length) { toast('Add a livestock batch first', 'info'); go('farms'); return; }
   if (col === 'doses' && !S.medicines.length) { toast('Add the medicine first', 'info'); go('more/medicines'); setTimeout(() => openForm('medicines'), 60); return; }
   if (col === 'payroll' && !S.staff.length) { toast('Add a staff member first', 'info'); go('money'); return; }
   const existing = id && byId(col, id);
   const rec = existing ? {...existing} : {};
   if (existing && col === 'sales' && !rec.kind) rec.kind = 'Sale';
+  if (existing && col === 'mortality' && !rec.ent) rec.ent = bEnt(rec.batch) || 'Broilers';
   if (existing && col === 'batches') rec.totalCost = round(num(rec.qty) * num(rec.unitCost));
   F = {col, rec, isNew: !existing, touched: new Set(existing ? ['paid'] : [])};
   if (!existing) sc.fields.forEach(f => { if (f.def !== undefined) rec[f.k] = typeof f.def === 'function' ? f.def() : f.def; });
   Object.assign(rec, preset || {});
+  if (['bags','expenses','inventory'].includes(col) && isBird(rec.ent)) rec.ent = POULTRY;
   sc.fields.forEach(f => { if (f.t === 'select' && f.req && !existing) { const o = resolveOpts(f); if (o.length && !o.some(x => String(x.v) === String(rec[f.k]))) rec[f.k] = o[0].v; } });
   if (sc.onChange) {
     if (!existing) sc.onChange(rec, '__init', F);
@@ -1217,9 +1262,9 @@ function openForm(col, id, preset) {
 const BASIC_FIELDS = {
   sales: ['kind','ent','buyer','qty','price','paid'],
   expenses: ['ent','desc','amount'],
-  bags: ['ent','feed','price','size'],
-  mortality: ['batch','count','cause'],
-  batches: ['ent','name','type','start','qty','totalCost'],
+  bags: ['feed','price','openNow','ent'],
+  mortality: ['ent','count','batch'],
+  batches: ['ent','name','type','start','qty','ageDays','totalCost'],
   weights: ['batch','avg']
 };
 function renderForm() {
@@ -1424,9 +1469,10 @@ function farmStatus(ent) {
 function livestockCount(ent) {
   const batches = activeBatches(ent);
   const firstArrival = batches.map(b => b.start).filter(Boolean).sort()[0];
-  const unassigned = sum(S.sales.filter(s => s.ent === ent && !s.batch &&
-    (!firstArrival || !s.date || s.date >= firstArrival)), 'heads');
-  return Math.max(0, sum(batches, b => batchStats(b).current) - unassigned);
+  const applies = r => r.ent === ent && !r.batch && (!firstArrival || !r.date || r.date >= firstArrival);
+  const unassignedSales = sum(S.sales.filter(applies), 'heads');
+  const unassignedLosses = sum(S.mortality.filter(applies), 'count');
+  return Math.max(0, sum(batches, b => batchStats(b).current) - unassignedSales - unassignedLosses);
 }
 const FARM_ICONS = {Catfish:'droplet', Broilers:'sun', Turkeys:'layers', Goats:'home'};
 function hasEstimatedLoss(batches) {
@@ -1438,9 +1484,10 @@ function farmTile(f) {
   const stocked = sum(batches,'qty');
   const count = livestockCount(f.ent);
   const estimate = hasEstimatedLoss(batches);
+  const ages = isBird(f.ent) ? batches.map(b => `<span>${esc(b.name.replace(new RegExp('^' + f.ent + ' ', 'i'),''))}<b>${birdAge(b)}</b></span>`).join('') : '';
   return `<a class="farm-entry" data-farm="${f.k}" href="#/farm/${f.k}">
     <span class="farm-mark">${I(FARM_ICONS[f.ent],19)}</span><b>${f.ent}</b>${I('chevron-right',17)}
-    <strong>${fmtN(count)}</strong><small>${estimate ? 'Estimated left' : 'On farm'}${stocked ? ' · ' + fmtN(stocked) + ' stocked' : f.ent === 'Goats' ? ' · 2 planned' : ''}</small></a>`;
+    <strong>${fmtN(count)}</strong><small>${estimate ? 'Estimated left' : 'On farm'}${stocked ? ' · ' + fmtN(stocked) + ' stocked' : f.ent === 'Goats' ? ' · 2 planned' : ''}</small>${ages ? `<span class="bird-ages">${ages}</span>` : ''}</a>`;
 }
 
 const QUICK_LOGS = [
@@ -1452,21 +1499,67 @@ const QUICK_LOGS = [
 function quickLogs() {
   return QUICK_LOGS.map(([col,label,icon,preset]) => addBtn(col,preset,label,'log-action',icon)).join('');
 }
+const BATCH_PREP = [
+  ['calcium','Calcium'],
+  ['glucose','Glucose'],
+  ['antibiotics','Ask vet about antibiotics'],
+  ['coccidiosis','Get vet-approved coccidiosis medicine'],
+  ['vaccines','Get hatchery vaccine record'],
+  ['heat','Check brooder heat before arrival']
+];
+function gasLampReminder() {
+  const task = byId('todos', GAS_LAMP.id);
+  if (!task || task.done) return '';
+  const date = task.due ? fmtDay(task.due) : 'No due date';
+  return `<aside class="home-reminder"><span class="reminder-icon">${I('bell',20)}</span>
+    <button class="reminder-title" ${editAttrs('todos',task.id)}><b>${esc(task.text)}</b><small>${date}${task.time ? ' · ' + fmtTime(task.time) : ''}</small></button>
+    ${task.due ? `<a class="btn btn-ghost btn-sm" href="${calLink(task.text,task.due,task.time,'For the next poultry batch')}" target="_blank" rel="noopener">Calendar</a>` : ''}
+    <button class="ib" data-act="taskDone" data-id="${esc(task.id)}" aria-label="Mark gas lamp bought">${I('check',19)}</button></aside>`;
+}
+function viewPoultry() {
+  const batches = activeBatches().filter(b => isBird(b.ent));
+  const checked = S.settings.poultryPrep || {};
+  const planned = S.doses.filter(d => d.status === 'Planned' && batches.some(b => b.id === d.batch));
+  return `<div class="stack">
+    <header class="page-head"><h1>Poultry</h1>${addBtn('batches',{ent:'Broilers'},'New batch')}</header>
+    <section>${sec('Next batch')}
+      <div class="list prep-list">${BATCH_PREP.map(([key,label]) =>
+        `<label><input type="checkbox" class="tick" data-prep="${key}" ${checked[key] ? 'checked' : ''}><span>${label}</span></label>`).join('')}</div>
+      ${Object.values(checked).some(Boolean) ? '<button class="btn btn-ghost btn-sm" data-act="clearPrep">Reset checklist</button>' : ''}</section>
+    <section>${sec('Bird ages')}${batches.length ? `<div class="list">${batches.map(b =>
+      `<a class="ri" href="#/batch/${esc(b.id)}"><span class="ri-main"><b>${esc(b.name)}</b><small>${birdAge(b)}${b.start ? ' · Arrived ' + fmtDay(b.start) : ''}</small></span>${I('chevron-right',16)}</a>`).join('')}</div>` : empty('Add a bird batch to see its age.', 'clock')}</section>
+    <section>${sec('Vaccines')}
+      ${planned.length ? doseRows(planned) : '<p class="mute">Open a batch to review its vaccine dates.</p>'}
+      ${batches.map(b => `<details class="box vaccine-batch"><summary>${esc(b.name)} · ${birdAge(b)}</summary>${medChartSection(b)}</details>`).join('')}</section>
+    <section>${sec('Shared purchases')}
+      <p class="mute">Record feed and supplies for both flocks once.</p>
+      <div class="record-actions">${addBtn('bags',{ent:POULTRY},'Feed bought')}${addBtn('expenses',{ent:POULTRY},'Expense','btn btn-ghost')}</div></section>
+  </div>`;
+}
+function openFeedHome() {
+  const bags = S.bags.filter(b => b.opened && b.opened <= today() && !b.finished).sort((a,b) => a.opened.localeCompare(b.opened));
+  return `<section>${sec('Open feed', more('records/bags','Feed history'))}
+    ${bags.length ? `<div class="list open-feed">${bags.map(b => `<div class="open-feed-row">
+      <button class="reminder-title" ${editAttrs('bags',b.id)}><b>${esc(b.feed)}</b><small>${b.size ? fmtN(b.size) + ' kg · ' : ''}${esc(b.ent || 'General')} · Opened ${fmtDay(b.opened)}</small></button>
+      <button class="btn btn-ghost btn-sm" data-act="finishFromHome" data-id="${esc(b.id)}">${I('check',15)} Finished</button></div>`).join('')}</div>` :
+      '<p class="open-feed-empty">No feed bags open.</p>'}</section>`;
+}
+
 function viewHome() {
   return `<div class="stack dashboard">
-    <header class="welcome"><div><h1>Farm log</h1>
-      <button class="btn btn-dark" data-act="record">${I('plus',19)} Add record</button></div>
-      <img src="${BRAND_LOGO}" alt=""></header>
+    <header class="page-head mobile-home"><h1>Farm log</h1><button class="btn btn-primary" data-act="record">${I('plus',17)} Add</button></header>
+    ${gasLampReminder()}
     <div class="log-actions" aria-label="Quick record">${quickLogs()}</div>
-    <section>${sec('Animals', more('records/batches','Manage batches'))}<div class="farm-overview">${FARMS.map(farmTile).join('')}</div></section>
+    ${openFeedHome()}
+    <section>${sec('Animals', more('poultry','Poultry care'))}<div class="farm-overview">${FARMS.map(farmTile).join('')}</div></section>
     <div class="home-secondary">
       <section>${sec('To do', more('records/todos', 'All tasks'))}${homeTasks()}</section>
-      <section>${sec('Money', more('money','Open money'))}<div class="overview">${tile('Received', money(sum(S.sales,'paid')))}${tile('Spent', money(money3('all').o))}${tile('Still owed', money(owedTotal()))}</div></section>
+
     </div>
   </div>`;
 }
 function homeTasks() {
-  const tasks = S.todos.filter(t => !t.done && t.ent !== 'Snails').slice(0, 5);
+  const tasks = S.todos.filter(t => !t.done && t.ent !== 'Snails' && t.id !== GAS_LAMP.id).slice(0, 3);
   return tasks.length ? `<div class="list">${tasks.map(t => ri({icon:'check-square', title:esc(t.text), sub:esc(t.notes || ''), attrs:editAttrs('todos', t.id)})).join('')}</div>` :
     empty('No open tasks.', 'check-square', addBtn('todos', {}, 'Add task', 'btn btn-ghost btn-sm'));
 }
@@ -1481,7 +1574,7 @@ function batchCard(b) {
     <h3>${esc(b.name)}</h3>
     <div class="bc-count"><b>${fmtN(s.current)}</b><span>of ${fmtN(b.qty)} alive</span></div>
     <div class="track"><i style="width:${pct}%"></i></div>
-    <div class="bc-meta"><span>${I('clock', 13)}${s.age} days</span>${s.avg ? `<span>${I('trending-up', 13)}${fmtW(s.avg)}</span>` : ''}${s.unit ? `<span>${I('tag', 13)}${esc(s.unit.label)}</span>` : ''}<span class="${s.profit >= 0 ? 'pos' : 'neg'}">${money(s.profit)}</span></div>
+    <div class="bc-meta"><span>${I('clock', 13)}${isBird(b.ent) ? birdAge(b) : s.age + ' days on farm'}</span>${s.avg ? `<span>${I('trending-up', 13)}${fmtW(s.avg)}</span>` : ''}${s.unit ? `<span>${I('tag', 13)}${esc(s.unit.label)}</span>` : ''}<span class="${s.profit >= 0 ? 'pos' : 'neg'}">${money(s.profit)}</span></div>
   </a>`;
 }
 function unitRow(u) {
@@ -1527,7 +1620,7 @@ function viewFarm(k) {
   const pre = {ent};
   return `${back('#/farms', 'Farms')}
   <section class="fhero"><div class="fhero-txt"><span class="eyebrow">${ent}</span><h1>${fmtN(livestockCount(ent))}<span>${f.word} ${hasEstimatedLoss(act) ? 'estimated left' : 'on farm'}</span></h1><p>${fmtN(sum(act, 'qty'))} stocked · ${act.length === 1 && act[0].start ? `${Math.max(0, Math.floor(daysBetween(act[0].start, t) / 7))} weeks since stocking` : `${act.length} active batches`}</p></div></section>
-  <div class="record-actions">${addBtn('sales', {ent, unit:'pieces'}, 'Sale or gift')}${addBtn('expenses', pre, 'Expense', 'btn btn-ghost')}${addBtn('bags', pre, 'Feed', 'btn btn-ghost')}${more('records','All record types')}</div>
+  <div class="record-actions">${addBtn('sales', {ent, unit:'pieces'}, 'Sale or gift')}${addBtn('expenses', {ent:isBird(ent) ? POULTRY : ent}, 'Expense', 'btn btn-ghost')}${addBtn('bags', {ent:isBird(ent) ? POULTRY : ent}, 'Feed', 'btn btn-ghost')}${more('records','All record types')}</div>
   <div class="stack" style="margin-top:30px">
   ${ent === 'Goats' ? goatSetup() : ''}
   <section>${sec('Batches', addBtn('batches', {ent}, 'New batch', 'btn btn-primary btn-sm'))}
@@ -1562,7 +1655,7 @@ function viewBatch(id) {
   <section class="panel">
     <div class="row">${farm(b.ent)}<span class="mute small">${esc(b.type || '')}</span>${pill(b.status || 'Active', b.status === 'Closed' ? '' : 'good')}<span class="grow"></span>${editBtns('batches', b.id)}</div>
     <h1 style="margin-top:10px">${esc(b.name)}</h1>
-    <div class="meta" style="margin-top:6px">${s.unit ? `<span>${I('tag', 14)}${esc(s.unit.label)}</span>` : ''}<span>${I('calendar', 14)}Arrived ${fmtDate(b.start)}</span><span>${I('clock', 14)}${Math.floor(s.age / 7)} weeks since stocking</span>${b.supplier ? `<span>${I('map-pin', 14)}${esc(b.supplier)}</span>` : ''}</div>
+    <div class="meta" style="margin-top:6px">${s.unit ? `<span>${I('tag', 14)}${esc(s.unit.label)}</span>` : ''}<span>${I('calendar', 14)}Arrived ${fmtDate(b.start)}</span><span>${I('clock', 14)}${isBird(b.ent) ? birdAge(b) : Math.floor(s.age / 7) + ' weeks since stocking'}</span>${b.supplier ? `<span>${I('map-pin', 14)}${esc(b.supplier)}</span>` : ''}</div>
     <div class="big-count"><b>${fmtN(s.current)}</b><span>of ${fmtN(b.qty)} ${f.word} alive</span></div>
     <div class="track lg"><i style="width:${pct}%"></i></div>
     ${s.withdrawal ? `<p class="note warn" style="margin-top:16px">${I('shield', 17)}<span>Medicine withdrawal: do not sell or eat until <b>${fmtDate(s.withdrawal)}</b>.</span></p>` : ''}
@@ -1606,7 +1699,7 @@ function viewMoney() {
   </section>
   <div class="record-actions">${addBtn('sales',{unit:'pieces'},'Sale or gift')}${addBtn('expenses',{},'Expense','btn btn-ghost')}${more('records/sales','All sales')}</div>
   <details class="box"><summary>Spending and sales charts</summary><div class="two">
-    <section>${sec('Each farm')}<div class="box">${ents.length ? `<div class="hbars">${ents.map(r => `<div class="hbar"><span>${farm(r.e)}</span><div class="bars"><i style="width:${r.i / mx * 100}%;background:var(--gold)"></i><i style="width:${r.o / mx * 100}%;background:var(--ink)"></i></div><div class="v ${r.i - r.o >= 0 ? 'pos' : 'neg'}">${money(r.i - r.o)}<small>${money(r.i)} in · ${money(r.o)} out</small></div></div>`).join('')}</div>
+    <section>${sec('By farm & shared costs')}<div class="box">${ents.length ? `<div class="hbars">${ents.map(r => `<div class="hbar"><span>${farm(r.e)}</span><div class="bars"><i style="width:${r.i / mx * 100}%;background:var(--gold)"></i><i style="width:${r.o / mx * 100}%;background:var(--ink)"></i></div><div class="v ${r.i - r.o >= 0 ? 'pos' : 'neg'}">${money(r.i - r.o)}<small>${money(r.i)} in · ${money(r.o)} out</small></div></div>`).join('')}</div>
       <div class="legend"><span><i style="background:var(--gold)"></i>Money in</span><span><i style="background:var(--ink)"></i>Money out</span></div>` : `<p class="mute" style="margin:0">No money recorded ${pl}.</p>`}</div></section>
     <section>${sec('Last 6 months')}<div class="box"><div class="chart">
       <div class="gl" style="top:18px"><span>${money(cmx)}</span></div><div class="gl" style="top:calc(18px + (100% - 44px) / 2)"><span>${money(cmx / 2)}</span></div>
@@ -1723,6 +1816,7 @@ const MORE_VIEWS = {
       <p>Merge the converted farm tracker into this account. Existing records with the same import ID stay as they are.</p>
       <button class="btn btn-primary" data-act="mergeFarm">${I('upload', 16)}Import tracker records</button>
     </div></section>
+    <section>${sec('Install on your phone')}<div class="box"><p>On iPhone, open this app in Safari and use Share → Add to Home Screen. On Android, open it in Chrome and use the menu → Install app or Add to Home screen.</p></div></section>
     <section hidden>${sec('About the name')}<div class="box"><p style="margin:0">“Agro” comes from the Greek word <i>agros</i>, meaning “field”. In business names it means farming, so <b>Zim's Agro</b> means “Zim's farming business”.</p></div></section>
     <section><button class="btn btn-danger" data-act="reset">${I('trash-2', 16)}Delete all records</button></section>`;
   }
@@ -1810,7 +1904,7 @@ const QT = {
   },
   expense: {
     t: 'Record an expense', icon: 'credit-card',
-    init: p => ({ent: p.ent || 'General', cat: p.cat || 'Medication & vaccines', amount: '', desc: '', shop: '', batches: p.batch ? [p.batch] : [], date: today()}),
+    init: p => ({ent: isBird(p.ent) ? POULTRY : p.ent || POULTRY, cat: p.cat || 'Medication & vaccines', amount: '', desc: '', shop: '', batches: p.batch ? [p.batch] : [], date: today()}),
     body(v) {
       const descs = recent(S.expenses.filter(e => e.cat === v.cat).map(e => e.desc), 5);
       const shops = recent([...S.shops.map(s => s.name), ...S.expenses.map(e => e.shop)], 6);
@@ -1868,8 +1962,8 @@ const QT = {
     save(v) {
       const g = byId('bags', v.bag); if (!g) return 'Choose the bag';
       if (!v.batches.length) return 'Choose who ate it';
-      const next = finishBag(g, v.date, v.batches, v.opened);
-      return `Bag finished after ${bagDays(g)} days${next ? '. Next bag marked as opened' : ''}`;
+      finishBag(g, v.date, v.batches, v.opened);
+      return `Bag finished after ${bagDays(g)} days`;
     },
     full: v => ['bags', {}]
   },
@@ -2034,36 +2128,26 @@ $('#sheet').addEventListener('input', e => {
 $('#sheet').addEventListener('change', e => { const el = e.target.closest('[data-q-in]'); if (el && el.type === 'date' && Q) { sp(Q.v, el.dataset.qIn, el.value); if (QT[Q.type].onSet) QT[Q.type].onSet(Q.v, el.dataset.qIn); renderQ(); } });
 
 /* ============ medication and growth ============ */
-const CHART_NOTE = 'A common starting chart. Vaccine brands and timing differ, so check it with your vet or hatchery and change any dose.';
-const CHARTS = {
-  Broilers: [
-    {day: 1, len: 3, name: 'Anti-stress vitamins', kind: 'Vitamin / anti-stress', method: 'Drinking water', why: 'Helps chicks recover from the journey'},
-    {day: 7, name: 'Gumboro vaccine (IBD)', kind: 'Vaccine', method: 'Drinking water', why: 'Gumboro disease, 1st dose'},
-    {day: 10, name: 'Newcastle vaccine (Lasota)', kind: 'Vaccine', method: 'Drinking water', why: 'Newcastle disease, 1st dose'},
-    {day: 14, name: 'Gumboro vaccine (IBD)', kind: 'Vaccine', method: 'Drinking water', why: 'Gumboro disease, 2nd dose'},
-    {day: 16, len: 3, name: 'Coccidiostat', kind: 'Anticoccidial', method: 'Drinking water', why: 'Prevents coccidiosis (bloody droppings)'},
-    {day: 21, name: 'Gumboro vaccine (IBD)', kind: 'Vaccine', method: 'Drinking water', why: 'Gumboro disease, 3rd dose'},
-    {day: 22, len: 2, name: 'Anti-stress vitamins', kind: 'Vitamin / anti-stress', method: 'Drinking water', why: 'After vaccination'},
-    {day: 24, name: 'Newcastle vaccine (Lasota)', kind: 'Vaccine', method: 'Drinking water', why: 'Newcastle disease, booster'},
-    {day: 28, name: 'Gumboro vaccine (IBD)', kind: 'Vaccine', method: 'Drinking water', why: 'Gumboro disease, 4th dose'}
-  ],
-  Turkeys: [
-    {day: 1, len: 3, name: 'Anti-stress vitamins', kind: 'Vitamin / anti-stress', method: 'Drinking water', why: 'Helps poults recover from the journey'},
-    {day: 7, name: 'Newcastle vaccine (Lasota)', kind: 'Vaccine', method: 'Eye / nose drop', why: 'Newcastle disease, 1st dose'},
-    {day: 14, len: 3, name: 'Coccidiostat', kind: 'Anticoccidial', method: 'Drinking water', why: 'Prevents coccidiosis'},
-    {day: 21, name: 'Newcastle vaccine (Lasota)', kind: 'Vaccine', method: 'Drinking water', why: 'Newcastle disease, booster'},
-    {day: 42, name: 'Fowl pox vaccine', kind: 'Vaccine', method: 'Other', why: 'Fowl pox, wing-web stab'},
-    {day: 56, name: 'Dewormer', kind: 'Dewormer', method: 'Drinking water', why: 'Worms'},
-    {day: 70, name: 'Newcastle vaccine (Komarov)', kind: 'Vaccine', method: 'Injection', why: 'Newcastle disease, long-lasting dose'}
-  ]
-};
-const dayOfAge = (b, date) => b.start ? daysBetween(b.start, date) + 1 + num(b.ageDays) : '';
+const VACCINE_SOURCE = 'https://nfhl.naerls.gov.ng/pdf.php?artlang=en&cat=286&id=110';
+const BROILER_VACCINES = [
+  {day:7, name:'Gumboro (IBD)', why:'First Gumboro'},
+  {day:14, name:'LaSota (Newcastle)', why:'First LaSota'},
+  {day:21, name:'Gumboro (IBD)', why:'Gumboro booster'},
+  {day:28, name:'LaSota (Newcastle)', why:'LaSota booster'}
+];
+const dayOfAge = (b, date) => b.start ? daysBetween(b.start, date) + Math.max(1,num(b.ageDays)) : '';
+function birdAge(b) {
+  if (!b.start || b.start > today()) return 'Age unavailable';
+  if (!num(b.ageDays) && !/^Day-old/i.test(b.type || '')) return fmtN(daysBetween(b.start,today())) + ' days on farm';
+  const days = dayOfAge(b, today());
+  return days < 7 ? `${days} day${days === 1 ? '' : 's'} old` : `${Math.floor(days/7)} wk${days % 7 ? ' ' + days % 7 + ' d' : ''} old`;
+}
 function calLink(title, date, time, details, daily) { // daily: true for every day, or an RRULE string
   const t = (time || '08:00').split(':').map(Number), end = new Date(2000, 0, 1, t[0], t[1] + 30);
   const d = String(date).replace(/-/g, ''), hm = x => String(x).padStart(2, '0');
   const start = `${d}T${hm(t[0])}${hm(t[1])}00`, fin = `${d}T${hm(end.getHours())}${hm(end.getMinutes())}00`;
   return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(title) + '&dates=' + start + '/' + fin +
-    '&details=' + encodeURIComponent((details ? details + '\n\n' : '') + 'From Zim’s Agro') + (daily ? '&recur=' + encodeURIComponent(daily === true ? 'RRULE:FREQ=DAILY' : daily) : '');
+    '&ctz=' + encodeURIComponent(FARM_TIMEZONE) + '&details=' + encodeURIComponent((details ? details + '\n\n' : '') + 'From Zim’s Agro') + (daily ? '&recur=' + encodeURIComponent(daily === true ? 'RRULE:FREQ=DAILY' : daily) : '');
 }
 function doseBell(d) {
   const m = byId('medicines', d.med), b = byId('batches', d.batch);
@@ -2074,49 +2158,42 @@ function findOrMakeMed(item) {
   if (!m) m = add('medicines', {name: item.name, kind: item.kind, ent: 'General', purpose: item.why, dosage: 'As on the pack', withdrawal: '', qty: '', unit: '', minQty: '', expiry: '', shop: '', price: '', notes: 'Added by the vaccination chart'});
   return m;
 }
-async function applyChart(id) {
-  const b = byId('batches', id); if (!b) return;
-  const chart = CHARTS[b.ent]; if (!chart) return;
-  if (!b.start) { toast('Set the date the birds arrived first', 'info'); openForm('batches', b.id); return; }
-  const plan = [];
-  chart.forEach(it => { for (let i = 0; i < (it.len || 1); i++) { const day = it.day + i; const date = addDays(b.start, day - 1 - num(b.ageDays)); if (date >= b.start) plan.push({it, day, date}); } });
-  const past = plan.filter(x => x.date < today()).length;
-  let markPast = false;
-  if (past) markPast = !!(await ask(`${past} of these doses are already in the past. Mark them as already given?\n\nChoose Cancel to keep them as overdue so you can tick them one by one.`, {ok: 'Mark as given', cancel: 'Keep as overdue'}));
-  plan.forEach(({it, day, date}) => {
-    const m = findOrMakeMed(it);
-    add('doses', {ent: b.ent, batch: b.id, med: m.id, date, time: '08:00', dose: m.dosage && m.dosage !== 'As on the pack' ? m.dosage : 'As on the pack', method: it.method, use: '', status: markPast && date < today() ? 'Given' : 'Planned', givenBy: '', notes: it.why, chart: true, day});
-  });
-  b.chart = 'standard';
-  save(); render(); toast(`Chart added: ${plan.length} doses planned`);
+function vaccineDates(b) {
+  if (b.ent !== 'Broilers' || !b.start || (!num(b.ageDays) && !/^Day-old/i.test(b.type || ''))) return [];
+  return BROILER_VACCINES.map(item => ({...item, date:addDays(b.start,item.day - Math.max(1,num(b.ageDays)))}));
 }
-SCHEMA.batches.afterSave = (r, isNew) => {
-  if (!isNew || !CHARTS[r.ent] || !r.start) return;
-  setTimeout(async () => { if (await ask(`Add the standard ${r.ent.toLowerCase()} vaccination chart to "${r.name}"?\n\nIt plans each vaccine and vitamin by the birds' age, and they show on your Today list on the right day.`, {ok: 'Add chart', cancel: 'Not now'})) applyChart(r.id); }, 350);
-};
-function medChartSection(b) {
-  const doses = S.doses.filter(d => d.batch === b.id).sort((x, y) => (x.date + (x.time || '')).localeCompare(y.date + (y.time || '')));
-  const chart = CHARTS[b.ent];
-  if (!doses.length && (!chart || b.status === 'Closed')) return '';
-  const pre = {batch: b.id, ent: b.ent};
-  const right = `<button class="btn btn-ghost btn-sm" data-act="q" data-q="medicine" data-preset="${esc(JSON.stringify(pre))}">${I('plus', 15)}Add</button>`;
-  if (!doses.length) {
-    return `<section>${sec(`${b.ent === 'Turkeys' ? 'Turkey' : 'Broiler'} vaccination chart`, right)}
-      <div class="list">${chart.map(it => `<div class="chart-row"><span class="day"><small>Day</small><b>${it.day}</b></span><div class="main"><b>${esc(it.name)}</b><small>${esc(it.why)}${it.len ? ` · ${it.len} days` : ''}</small></div></div>`).join('')}</div>
-      <p class="note" style="margin-top:12px">${I('info', 17)}<span>${CHART_NOTE}</span></p>
-      <div style="margin-top:12px"><button class="btn btn-primary btn-lg" data-act="applyChart" data-id="${b.id}" style="width:100%">${I('activity', 18)}Use this chart for ${esc(b.name)}</button></div></section>`;
+function vaccineName(name) {
+  return /gumboro|\bibd\b/i.test(name) ? 'gumboro' : /la\s*sota/i.test(name) ? 'lasota' : name;
+}
+function upcomingVaccineDates(b) {
+  return vaccineDates(b).filter(item => item.date >= today() && item.date >= b.start &&
+    !S.doses.some(d => d.batch === b.id && d.date === item.date && d.status !== 'Skipped' &&
+      vaccineName(byId('medicines',d.med)?.name || '') === vaccineName(item.name)));
+}
+async function applyChart(id) {
+  const b = byId('batches',id);
+  if (!b || b.status === 'Closed') return;
+  const plan = upcomingVaccineDates(b);
+  if (!plan.length) { toast('No upcoming template dates to add.', 'info'); return; }
+  if (!await ask('Add these dates after your vet or hatchery confirms the vaccine plan for this batch?', {ok:'Add confirmed dates', cancel:'Back'})) return;
+  for (const it of upcomingVaccineDates(b)) {
+    const m = findOrMakeMed({...it,kind:'Vaccine'});
+    add('doses',{ent:b.ent,batch:b.id,med:m.id,date:it.date,time:'',status:'Planned',notes:it.why,day:it.day});
   }
-  const t = today(), next = doses.find(d => d.status === 'Planned' && d.date >= t);
-  return `<section>${sec(`Medication chart <small>${doses.filter(d => d.status === 'Given').length} of ${doses.length} given</small>`, right)}
-    ${(() => { const row = d => { const m = byId('medicines', d.med), day = d.day || dayOfAge(b, d.date);
-      const cls = d.status !== 'Planned' ? 'done' : doseLate(d) ? 'late' : d.date === t ? 'today' : '';
-      return `<div class="chart-row ${cls}" ${editAttrs('doses', d.id)}><span class="day"><small>Day</small><b>${day || '·'}</b></span>
-        <div class="main"><b>${esc(m ? m.name : 'Medicine')}</b><small>${d.date === t ? 'Today' : fmtDay(d.date)}${d.time ? ' ' + fmtTime(d.time) : ''}${d.notes ? ' · ' + esc(d.notes) : ''}</small></div>
-        <div class="acts">${d.status === 'Planned' ? `${d.date >= t ? doseBell(d) : ''}<button class="btn btn-sm btn-primary" data-act="give" data-id="${d.id}">${I('check', 15)}Given</button>` : doseBadge(d)}</div></div>`; };
-      const open = doses.filter(d => d.status === 'Planned'), done = doses.filter(d => d.status !== 'Planned');
-      return (open.length ? `<div class="list">${open.map(row).join('')}</div>` : empty('All doses on this chart are done.', 'check-circle')) +
-        (done.length ? `<details class="closed"><summary>${done.length} already given ${I('chevron-down', 15)}</summary><div class="list">${done.map(row).join('')}</div></details>` : ''); })()}
-    ${next ? `<p class="small mute" style="margin:10px 2px 0">Tap ${I('bell', 13)} to put a reminder in your phone's calendar.</p>` : ''}</section>`;
+  save(); render(); toast('Vaccination reminders saved');
+}
+function medChartSection(b) {
+  const doses = S.doses.filter(d => d.batch === b.id).sort((a,c) => (a.date || '').localeCompare(c.date || ''));
+  const vaccine = b.ent === 'Broilers';
+  const plan = vaccineDates(b);
+  const future = upcomingVaccineDates(b);
+  const right = `<button class="btn btn-ghost btn-sm" data-act="q" data-q="medicine" data-preset="${esc(JSON.stringify({batch:b.id,ent:b.ent}))}">Add dose</button>`;
+  const t = today();
+  return `<section>${sec('Vaccine & medication log',right)}
+    ${vaccine && b.status !== 'Closed' ? `<p class="note"><span>Confirm vaccine dates with your vet or hatchery, using the hatchery record and product label. <a href="${VACCINE_SOURCE}" target="_blank" rel="noopener">NAERLS broiler example</a>.</span></p>
+      ${plan.length ? `<div class="list">${plan.map(it => `<div class="chart-row"><span class="day"><small>Day</small><b>${it.day}</b></span><div class="main"><b>${esc(it.name)}</b><small>${fmtDay(it.date)}${it.date < t ? ' · past template date' : ''}</small></div></div>`).join('')}</div>` : '<p class="mute">Set the arrival date and age at arrival to see example dates.</p>'}
+      ${future.length ? `<button class="btn btn-primary" data-act="applyChart" data-id="${esc(b.id)}">Save upcoming vaccine dates</button>` : plan.length && plan.every(it => it.date < t) ? '<p class="mute">The example dates have passed. Ask your vet whether a catch-up plan is needed.</p>' : ''}` : b.ent === 'Turkeys' ? '<p class="mute">Ask your vet or hatchery for a turkey-specific Newcastle plan. Add the dates they confirm here.</p>' : ''}
+    ${doses.length ? doseRows(doses) : ''}</section>`;
 }
 function growthChart(b) {
   const ws = S.weights.filter(w => w.batch === b.id && w.date && num(w.avg)).sort((x, y) => x.date.localeCompare(y.date));
@@ -2451,7 +2528,7 @@ function viewCosts() {
   <section class="hero"><span class="eyebrow">Feed so far</span>
     <div class="hero-num" style="margin-top:8px"><span>Spent on feed bags</span><b>${money(spent)}</b></div>
     <div class="hero-split"><div><span>Bags bought</span><b>${fmtN(S.bags.length)}</b></div><div><span>In use / in store</span><b>${fmtN(inUse.length)} / ${fmtN(store.length)}</b></div><div><span>A bag lasts</span><b>${avgDays ? fmtN(Math.round(avgDays * 10) / 10) + ' days' : '—'}</b></div></div></section>
-  <div class="qrow">${qbtn('buyfeed', {}, true)}${qbtn('feed')}${qbtn('expense')}</div>
+  <div class="record-actions">${addBtn('bags',{},'Feed bought')}${more('home','Open feed')}${addBtn('expenses',{},'Expense','btn btn-ghost')}</div>
   <section>${sec('Feed bags')}${bags.length ? `<div class="tw"><table class="grid-t"><thead><tr><th>Feed</th><th class="n">Price</th><th>Used</th></tr></thead><tbody>
     ${bags.map(g => `<tr ${editAttrs('bags', g.id)}><td style="white-space:normal;min-width:120px"><b>${esc(g.feed)}</b><br>${pill(bagState(g), g.finished ? '' : g.opened ? 'yel' : 'good')}${names(g.batches) ? `<small class="mute" style="display:block;margin-top:3px">${esc(names(g.batches))}</small>` : ''}</td><td class="n">${money(g.price)}<br><small class="mute">${g.bought ? 'bought ' + shortDay(g.bought) : ''}</small></td><td>${g.opened ? shortDay(g.opened) + ' → ' + (g.finished ? shortDay(g.finished) : 'now') : 'Not opened'}${bagDays(g) ? `<br><b>${fmtN(bagDays(g))} day${bagDays(g) === 1 ? '' : 's'}</b>${g.finished ? '' : ' <small class="mute">so far</small>'}` : ''}</td></tr>`).join('')}
     </tbody><tfoot><tr><td>Total</td><td class="n">${money(spent)}</td><td>${fmtN(S.bags.length)} bags</td></tr></tfoot></table></div>
@@ -2466,9 +2543,6 @@ function finishBag(g, date, batches, opened) {
   g.opened = opened || g.opened || g.bought; g.finished = date; g.batches = [...batches];
   const size = num(g.size) || 25;
   batches.forEach(id => add('feedlog', {date, batch: id, feedType: g.feed, kg: round(size * shareOf(batches, id)), bags: round(shareOf(batches, id)), bagKg: size, bag: g.id, stock: '', cost: '', notes: ''}));
-  const next = S.bags.filter(x => !x.finished && !x.opened && x.feed === g.feed).sort((a, b) => (a.bought || '').localeCompare(b.bought || ''))[0];
-  if (next) { next.opened = date; if (!(next.batches || []).length) next.batches = [...batches]; }
-  return next;
 }
 const RECORD_GROUPS = {
   Livestock: {batches:'Batches', mortality:'Losses', weights:'Weights', units:'Housing', checkins:'Check-ins', routines:'Routines'},
@@ -2486,11 +2560,11 @@ function recordRow(col,r) {
   const batch = byId('batches',r.batch);
   const notes = [date,r.ent || batch?.ent].filter(Boolean);
   const title = r.name || r.label || r.item || r.text || r.desc || r.feed || r.feedType ||
-    r.task || r.title || nameOf('staff',r.staff) || nameOf('medicines',r.med) || batch?.name || RECORD_LABELS[col];
+    r.task || r.title || nameOf('staff',r.staff) || nameOf('medicines',r.med) || (col === 'mortality' ? (batch?.ent || r.ent || 'Animal loss') : batch?.name) || RECORD_LABELS[col];
   const values = {
     sales: () => r.kind === 'Gift' ? 'Gift' : money(r.total),
     expenses: () => money(r.amount),
-    bags: () => r.price === '' ? '' : money(r.price),
+    bags: () => r.finished ? 'Finished' : r.opened ? 'Open' : 'Unopened',
     batches: () => fmtN(r.qty) + ' stocked',
     mortality: () => fmtN(r.count) + ' lost',
     inventory: () => esc(r.status),
@@ -2499,12 +2573,17 @@ function recordRow(col,r) {
   };
   const headline = col === 'sales' && r.buyer ? `${r.buyer} · ${r.item || r.ent}` : title;
   if (col === 'sales' && num(r.total) > num(r.paid)) notes.push(money(num(r.total) - num(r.paid)) + ' owed');
-  if (col === 'mortality' && batch) notes.push(batch.name);
+  if (col === 'mortality') notes.push(batch?.name || 'Batch unknown');
+  if (col === 'bags') {
+    if (r.price !== '' && r.price != null) notes.push(money(r.price));
+    if (r.finished) notes.push('Finished ' + fmtDay(r.finished));
+  }
   return `<div class="record-line">
     ${col === 'todos' ? `<input class="tick" type="checkbox" data-todo="${esc(r.id)}" aria-label="Task complete" ${r.done ? 'checked' : ''}>` : ''}
     <button class="record-edit" ${editAttrs(col,esc(r.id))}>
       <span><b>${esc(headline)}</b><small>${esc(notes.join(' · '))}</small></span>
-      <span class="record-value">${values[col]?.() || ''}</span>${I('edit-2',15)}</button></div>`;
+      <span class="record-value">${values[col]?.() || ''}</span>${I('edit-2',15)}</button>
+    ${col === 'bags' && !r.opened && !r.finished ? `<button class="btn btn-ghost btn-sm" data-act="openFeedBag" data-id="${esc(r.id)}">Open bag</button>` : ''}</div>`;
 }
 function viewRecords(col) {
   if (!Object.hasOwn(RECORD_LABELS, col)) {
@@ -2532,7 +2611,7 @@ function viewForecast() {
   const revenue = sum(plans,p => (p.qty === '' || p.qty == null ? livestockCount(p.ent) : num(p.qty)) * num(p.price));
   const monthly = sum(budgets,p => num(p.qty) * num(p.price));
   const futureCosts = S.plans.filter(p => p.kind === 'Forecast cost' || p.kind === 'Planned purchase');
-  const forecastFarms = new Set(['General', ...plans.map(p => p.ent), ...futureCosts.map(p => p.ent)]);
+  const forecastFarms = new Set(['General', POULTRY, ...plans.map(p => p.ent), ...futureCosts.map(p => p.ent)]);
   const actuals = ledger().filter(x => forecastFarms.has(x.ent));
   const earned = sum(actuals.filter(x => x.dir === 'in'), 'amount');
   const spent = sum(actuals.filter(x => x.dir === 'out'), 'amount');
@@ -2561,6 +2640,7 @@ function trackerRows(payload) {
   }
   const recordsToImport = Object.fromEntries(FARM_IMPORT_COLS.map(col => [col,payload.records[col] || []]));
   mergeImportedCatfish(recordsToImport);
+  sharedPurchases(recordsToImport);
   const rows = [];
   for (const col of FARM_IMPORT_COLS) {
     const records = recordsToImport[col];
@@ -2596,7 +2676,7 @@ $('#farmImportFile').addEventListener('change', e => {
 
 /* ============ router ============ */
 let ROUTE = location.hash.replace(/^#\/?/, '') || 'home';
-const NAV = [['home','Home','home'], ['records','Records','list'], ['money','Money','dollar-sign'], ['more','More','grid']];
+const NAV = [['home','Home','home'], ['poultry','Poultry','sun'], ['records','Records','list'], ['money','Money','dollar-sign'], ['more','More','grid']];
 function go(to) {
   ROUTE = String(to).replace(/^#\/?/, '') || 'home';
   const hash = '#/' + ROUTE;
@@ -2611,13 +2691,13 @@ function render() {
   const [v, p] = (ROUTE || 'home').split('/');
   const keepY = render._last === ROUTE ? window.scrollY : 0;
   render._last = ROUTE;
-  const html = v === 'records' ? viewRecords(p) : v === 'farms' ? viewFarms() : v === 'farm' ? viewFarm(p) : v === 'batch' ? viewBatch(p) : v === 'money' ? viewMoney() : v === 'more' ? viewMore(p) : v === 'buyer' ? viewBuyer(decodeURIComponent(p || '')) : v === 'costs' ? viewCosts() : viewHome();
+  const html = v === 'poultry' ? viewPoultry() : v === 'records' ? viewRecords(p) : v === 'farms' ? viewFarms() : v === 'farm' ? viewFarm(p) : v === 'batch' ? viewBatch(p) : v === 'money' ? viewMoney() : v === 'more' ? viewMore(p) : v === 'buyer' ? viewBuyer(decodeURIComponent(p || '')) : v === 'costs' ? viewCosts() : viewHome();
   $('#view').innerHTML = html;
   const tab = ['farm', 'batch', 'farms'].includes(v) ? 'home' : v === 'buyer' ? 'more' : (NAV.some(n => n[0] === v) ? v : 'home');
   $('#topnav').innerHTML = NAV.map(([k, l, ic]) => `<a href="#/${k}" class="${k === tab ? 'on' : ''}">${I(ic, 17)}${l}</a>`).join('');
   const nb = NAV.map(([k, l, ic]) => `<a href="#/${k}" class="${k === tab ? 'on' : ''}">${I(ic, 20)}<span>${l}</span></a>`);
   $('#bottomnav').innerHTML = nb.join('');
-  const titles = {home: 'Overview', records: 'Records', farms: 'Farms', farm: (farmOf(p) || {ent: 'Farms'}).ent, batch: (byId('batches', p) || {}).name || 'Batch', money: 'Money', more: 'More', buyer: 'Buyer', costs: 'Costs'};
+  const titles = {home: 'Farm log', poultry:'Poultry', records: 'Records', farms: 'Farms', farm: (farmOf(p) || {ent: 'Farms'}).ent, batch: (byId('batches', p) || {}).name || 'Batch', money: 'Money', more: 'More', buyer: 'Buyer', costs: 'Costs'};
   document.title = (titles[v] || 'Home') + ' · ' + S.settings.farmName;
   $('#brandName').textContent = S.settings.farmName;
   window.scrollTo(0, keepY);
@@ -2644,6 +2724,24 @@ const ACTIONS = {
     save(); render(); toast('Goat setup saved');
   },
   record: () => openQ('pick'),
+  taskDone: d => {
+    const task = byId('todos',d.id);
+    if (task) { task.done = true; save(); render(); toast('Marked done'); }
+  },
+  clearPrep: async () => {
+    if (!await ask('Clear the ticks for the next batch?', {ok:'Reset checklist'})) return;
+    S.settings.poultryPrep = {}; save(); render();
+  },
+  openFeedBag: d => {
+    const bag = byId('bags',d.id);
+    if (!bag || bag.opened || bag.finished) return;
+    bag.opened = today(); save(); render(); toast('Feed bag is now on Home');
+  },
+  finishFromHome: d => {
+    const bag = byId('bags',d.id);
+    if (!bag || !bag.opened || bag.opened > today() || bag.finished) return;
+    bag.finished = today(); save(); render(); toast('Feed bag marked finished');
+  },
   formDelete: () => { if (F && !F.isNew) delRec(F.col,F.rec.id); },
   mergeFarm: () => $('#farmImportFile').click(),
   csv: d => {
@@ -2751,6 +2849,10 @@ document.addEventListener('change', e => {
     $(`#tbl-${key}`).innerHTML = REFRESH[key]();
     return;
   }
+  if (el.dataset.prep && BATCH_PREP.some(([key]) => key === el.dataset.prep)) {
+    S.settings.poultryPrep = {...S.settings.poultryPrep, [el.dataset.prep]:el.checked};
+    save(); render(); return;
+  }
   if (el.dataset.fed) {
     const t = today(); S.fed = S.fed || {};
     Object.keys(S.fed).forEach(k => { if (daysBetween(k, t) > 14) delete S.fed[k]; });
@@ -2788,6 +2890,7 @@ $('#mClose').innerHTML = I('x', 18);
 $('#brandLogo').src = BRAND_LOGO;
 $('#recBtn').innerHTML = I('plus', 17) + 'Add record';
 let S = load();
+seedFarmReminder(S);
 cacheLocal();
 render();
 setSync('', 'Saved on this device only');
